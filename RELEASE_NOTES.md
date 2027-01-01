@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.25)
+
+### 追加
+
+- [docs/rust-study/snippets/impl-and-methods.md](./docs/rust-study/snippets/impl-and-methods.md)：`impl` の解説・最小サンプル 3 本（関連関数 `new` と `&self` / `&mut self`、`enum` への `impl`、`impl Drop for ...`）を追加（すべて Rust Playground 編集・実行対応）。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)・[docs/rust-study/README.md](./docs/rust-study/README.md)・[struct-enum.md](./docs/rust-study/snippets/struct-enum.md)・[option-result.md](./docs/rust-study/snippets/option-result.md)：目次・前後ナビゲーションリンクを更新。
+
+---
+
 ## 2027-01-01 (v0.1.24)
 
 ### 変更

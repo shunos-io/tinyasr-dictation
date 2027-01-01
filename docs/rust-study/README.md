@@ -69,6 +69,7 @@ flowchart LR
 
 - [条件分岐（if / match）](./snippets/control-flow.md)
 - [struct・enum](./snippets/struct-enum.md)
+- [impl（メソッド・Drop）](./snippets/impl-and-methods.md)
 - [Option・Result・? 演算子](./snippets/option-result.md)
 
 ---

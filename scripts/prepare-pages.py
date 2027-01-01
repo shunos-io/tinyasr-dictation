@@ -48,6 +48,7 @@ MAIN_CHAPTERS = [
 SNIPPET_PAGES = [
     ("snippets/control-flow.md", "条件分岐（if / match）"),
     ("snippets/struct-enum.md", "struct・enum"),
+    ("snippets/impl-and-methods.md", "impl（メソッド・Drop）"),
     ("snippets/option-result.md", "Option・Result・? 演算子"),
 ]
 

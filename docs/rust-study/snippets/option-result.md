@@ -70,4 +70,4 @@ fn main() {
 - `para: Option<PathBuf>` と `parse_args()` の `?` / `.ok_or()` / `.map_err()`：[src/main.rs#L49-L130](../../../src/main.rs#L49-L130)（解説：[第2章](../02-cli-and-errors.md)）
 - `main()` の戻り値 `Result<(), Box<dyn std::error::Error>>`：[src/main.rs#L163-L181](../../../src/main.rs#L163-L181)（解説：[第2章](../02-cli-and-errors.md)）
 
-前：[struct・enum](./struct-enum.md) / 戻る：[第0章](../00-hello-world.md)
+前：[impl（メソッド・Drop）](./impl-and-methods.md) / 戻る：[第0章](../00-hello-world.md)

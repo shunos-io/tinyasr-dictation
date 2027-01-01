@@ -80,4 +80,4 @@ fn main() {
 - `enum AudioCmd`：[src/audio.rs#L9-L13](../../../src/audio.rs#L9-L13)（解説：[第4章](../04-concurrency-and-drop.md)）
 - `struct AudioRecorder` + `impl`：[src/audio.rs#L17-L47](../../../src/audio.rs#L17-L47)（解説：[第4章](../04-concurrency-and-drop.md)）
 
-前：[条件分岐（if / match）](./control-flow.md) / 次：[Option・Result](./option-result.md)
+前：[条件分岐（if / match）](./control-flow.md) / 次：[impl（メソッド・Drop）](./impl-and-methods.md)
