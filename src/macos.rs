@@ -191,7 +191,10 @@ pub fn run_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<(), String> {
 }
 
 fn read_pasteboard_text_bytes() -> Option<Vec<u8>> {
-    let out = Command::new("pbpaste").output().ok()?;
+    let out = Command::new("pbpaste")
+        .env("LC_CTYPE", "UTF-8")
+        .output()
+        .ok()?;
     if out.status.success() {
         Some(out.stdout)
     } else {
@@ -201,6 +204,7 @@ fn read_pasteboard_text_bytes() -> Option<Vec<u8>> {
 
 fn write_pasteboard_bytes(bytes: &[u8]) -> Result<(), String> {
     let mut child = Command::new("pbcopy")
+        .env("LC_CTYPE", "UTF-8")
         .stdin(Stdio::piped())
         .spawn()
         .map_err(|e| format!("failed to launch pbcopy: {e}"))?;
@@ -235,6 +239,7 @@ fn post_cmd_v() -> Result<(), String> {
         CGEventSetFlags(key_down, K_CG_EVENT_FLAG_MASK_COMMAND);
         CGEventSetFlags(key_up, K_CG_EVENT_FLAG_MASK_COMMAND);
         CGEventPost(K_CG_HID_EVENT_TAP, key_down);
+        thread::sleep(Duration::from_millis(10));
         CGEventPost(K_CG_HID_EVENT_TAP, key_up);
         CFRelease(key_down);
         CFRelease(key_up);

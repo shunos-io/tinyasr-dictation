@@ -35,7 +35,7 @@
 
 ## 課題 3（中級）: `CFRelease` 用の `Drop` ラッパー（RAII）を作る
 
-- **対象**: [src/macos.rs (L167-L190)](../../src/macos.rs#L167-L190) / [L221-L244](../../src/macos.rs#L221-L244)
+- **対象**: [src/macos.rs (L167-L190)](../../src/macos.rs#L167-L190) / [L225-L248](../../src/macos.rs#L225-L248)
 - **ゴール**: `struct CfGuard(*const c_void);` に `impl Drop`（非 null 時のみ `CFRelease`）を実装し、手動の `CFRelease` 呼び出しをなくす。
 - **学べる概念**: RAII、`Drop` トレイト、`unsafe` の安全なカプセル化。
 
@@ -54,7 +54,7 @@
 
 ## 課題 5（上級）: クリップボード全タイプ退避・復元（実課題の解消）
 
-- **対象**: [src/macos.rs (L193-L256)](../../src/macos.rs#L193-L256) / 既知の制限: [RELEASE_NOTES.md](../../RELEASE_NOTES.md)
+- **対象**: [src/macos.rs (L193-L261)](../../src/macos.rs#L193-L261) / 既知の制限: [RELEASE_NOTES.md](../../RELEASE_NOTES.md)
 - **ゴール**: `pbpaste` / `pbcopy`（プレーンテキスト限定）を `NSPasteboard` による全タイプ退避・復元へ置き換え、画像やリッチテキストを壊さないようにする。
 - **学べる概念**: macOS フレームワーク連携、FFI、実用上の制約解決。
 

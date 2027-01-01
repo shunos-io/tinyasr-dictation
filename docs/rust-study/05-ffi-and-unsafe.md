@@ -45,12 +45,12 @@ pub fn is_accessibility_trusted() -> bool {
 
 ## 4. `pbpaste` / `pbcopy` と `CGEventPost` による貼り付け
 
-参照: [src/macos.rs (L193-L256)](../../src/macos.rs#L193-L256)
+参照: [src/macos.rs (L193-L261)](../../src/macos.rs#L193-L261)
 
-- `Command::new("pbcopy").stdin(Stdio::piped()).spawn()`（[src/macos.rs#L203-L206](../../src/macos.rs#L203-L206)）：標準入力をパイプ経由で開き、`stdin.write_all(bytes)` で UTF-8 バイト列をそのまま渡す。
-- `if let Some(mut stdin) = child.stdin.take()`（[src/macos.rs#L207](../../src/macos.rs#L207)）：`stdin` ブロックを抜けると自動で `drop`（EOF 送信）され、直後の `child.wait()` がデッドロックしない。
-- `post_cmd_v()`（[src/macos.rs#L221-L244](../../src/macos.rs#L221-L244)）：`key_down` / `key_up` の両方を作成し、`Command` フラグを付けて `CGEventPost`、最後に必ず `CFRelease`。
-- `paste_text()`（[src/macos.rs#L246-L256](../../src/macos.rs#L246-L256)）：退避 → 書き込み → 20ms 待機 → `Cmd+V` → `restore_delay` 待機 → 復元。
+- `Command::new("pbcopy").env("LC_CTYPE", "UTF-8").stdin(Stdio::piped()).spawn()`（[src/macos.rs#L206-L210](../../src/macos.rs#L206-L210)）：`.app` 起動時は `LANG` / `LC_CTYPE` が未設定になるため、`LC_CTYPE=UTF-8` を明示して UTF-8 バイト列のドロップを防ぎつつ、`stdin.write_all(bytes)` で渡す。
+- `if let Some(mut stdin) = child.stdin.take()`（[src/macos.rs#L211](../../src/macos.rs#L211)）：`stdin` ブロックを抜けると自動で `drop`（EOF 送信）され、直後の `child.wait()` がデッドロックしない。
+- `post_cmd_v()`（[src/macos.rs#L225-L248](../../src/macos.rs#L225-L248)）：`key_down` / `key_up` の両方を作成し、`Command` フラグを付けて `CGEventPost`（間に `10ms` 待機）、最後に必ず `CFRelease`。
+- `paste_text()`（[src/macos.rs#L251-L261](../../src/macos.rs#L251-L261)）：退避 → 書き込み → 20ms 待機 → `Cmd+V` → `restore_delay` 待機 → 復元。
 
 ---
 

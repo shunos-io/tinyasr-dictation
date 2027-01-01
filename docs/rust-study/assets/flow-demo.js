@@ -55,7 +55,7 @@
       caption: '5. 認識・自動貼付: --min-ms 以上なら tinyasr で推論し、pbpaste 退避 → pbcopy → Cmd+V 送信 → 待ち時間後に元の内容を復元します。',
       links: [
         { label: 'src/main.rs#L263-L286', key: 'main-asr' },
-        { label: 'src/macos.rs#L246-L256', key: 'macos-paste' }
+        { label: 'src/macos.rs#L251-L261', key: 'macos-paste' }
       ]
     },
     {

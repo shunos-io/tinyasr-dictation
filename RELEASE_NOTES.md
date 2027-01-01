@@ -4,6 +4,22 @@
 
 ---
 
+## 2027-01-01 (v0.1.34)
+
+### 修正
+
+- [src/macos.rs](./src/macos.rs)：Finder / Applications 起動時（`LANG` / `LC_CTYPE` 未設定）に `pbcopy` / `pbpaste` が UTF-8 文字列を無言でドロップして（終了コード `0` のまま空貼り付けになる）問題を修正するため、`LC_CTYPE=UTF-8` を明示指定。また `post_cmd_v()` で `key_down` と `key_up` の間に `10ms` の間隔を追加。
+
+### 確認済み（実機ログ）
+
+- `/Applications/tinyasr-dictation.app` からの起動、同梱モデルロード（`192.6 ms`）、`Fn` キー押下検知、ローカル音声認識（`5.18s -> 99.7ms, 52.0x`）を確認。
+
+### 未確認事項
+
+- `LC_CTYPE=UTF-8` 修正後の実機 `Cmd+V` 自動貼り付け動作および M1 2020 実機計測は引き続き **未確認**。
+
+---
+
 ## 2027-01-01 (v0.1.33)
 
 ### 追加

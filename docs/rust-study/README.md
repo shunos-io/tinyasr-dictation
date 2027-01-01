@@ -43,7 +43,7 @@ flowchart LR
 
 4. **ローカル音声認識 & 自動貼り付け**
    - 認識ワーカーが常駐モデル（`tinyasr`）でテキスト化し、ターミナルへ `[asr] ...` を出力する（[src/main.rs#L271-L286](../../src/main.rs#L271-L286)）。
-   - `--no-paste` が付いていなければ `paste_text()` を呼び、`pbpaste` で元のテキストを退避 → `pbcopy` で認識結果を書き込み → `CGEventPost` で `Cmd+V` を送信 → `--restore-delay-ms`（既定 `250ms`）後に元のクリップボードを復元する（[src/macos.rs#L246-L256](../../src/macos.rs#L246-L256)）。
+   - `--no-paste` が付いていなければ `paste_text()` を呼び、`pbpaste` で元のテキストを退避 → `pbcopy` で認識結果を書き込み → `CGEventPost` で `Cmd+V` を送信 → `--restore-delay-ms`（既定 `250ms`）後に元のクリップボードを復元する（[src/macos.rs#L251-L261](../../src/macos.rs#L251-L261)）。
 
 5. **終了する（`Ctrl + C`）**
    - SIGINT によりプロセスが終了する（通常終了して `AudioRecorder` が破棄されるときは `Drop` で `AudioCmd::Shutdown` を送信：[src/audio.rs#L43-L47](../../src/audio.rs#L43-L47)）。
