@@ -51,3 +51,26 @@ npx -y markdownlint-cli2 "*.md" "docs/**/*.md"
 - 矢印キー・Delete 等でも `SecondaryFn` フラグが立つため、`keycode == 63`（`kVK_Function`）のチェックを外さない。
 - 未実施の実機確認（アクセシビリティ許可後の `Fn` 入力・貼り付け動作、M1 2020 実機計測等）は「確認済み」と書かず、「未確認」と明記する。
 - 回答は日本語の GitHub 形式 Markdown で簡潔にまとめ、参照・編集したファイルには `file://` リンクを付与する。
+
+---
+
+## 5. 個人情報・機密チェック（Commit / Push 前必須）
+
+本リポジトリは Public 公開されているため、コミット・プッシュ前に以下を必ず確認すること。
+
+- **含めてはいけないもの**：
+  - ローカルのホームディレクトリ絶対パス（`/Users/<ユーザー名>`。例示には `/path/to/tinyasr-dictation` を使う）
+  - 実メールアドレス（`git config --local user.email` は `users.noreply.github.com` を使う）、本名、Apple Team ID、証明書ハッシュ
+  - プライベート IP / Tailscale IP（`192.168.x.x` / `10.x.x.x` / `100.64.0.0/10`）、端末のシリアル番号・UDID、API キー・トークン
+  - ビルド成果物・モデル・ログ（`target/`・`dist/`・`models/`・`.pages-build/`）
+- **コミット前のチェックコマンド**：
+
+  ```zsh
+  # 1. ステージ済みの追加行に個人情報パターンが混入していないか確認
+  git diff --cached -U0 | grep -E '^\+[^+]' | grep -nE '/Users/[A-Za-z0-9._-]+|@gmail\.com|@icloud\.com|TeamIdentifier=[A-Z0-9]{10}|192\.168\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.[0-9]+\.[0-9]+|(ghp_|github_pat_|sk-)[A-Za-z0-9_]+' || echo "OK: no sensitive patterns found"
+
+  # 2. コミット作成者メールが noreply になっているか確認
+  git config --local user.name && git config --local user.email
+  ```
+
+- 検出された場合はコミットせずマスクまたは汎用表現へ置換すること（誤ってプッシュした履歴があれば、force-push 等の対応前にユーザーへ報告する）。
