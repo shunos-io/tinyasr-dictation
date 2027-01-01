@@ -21,6 +21,24 @@
 
 ---
 
+## Q. `silero_vad.onnx` は実際のこのプロジェクトの中でどの部分で利用されている？
+
+**結論**：`tinyasr-dictation` 本体は直接推論せず、`tinyasr`（[vendor/tinyasr/](../../vendor/tinyasr/)）の **`Models::load_file()` と `Transcription` の内部** で「声か無音かの判定・発話区間の切り分け」に利用されています。
+
+### 実際の呼び出しフロー
+
+1. **パス指定（起動時）**：[src/main.rs](../../src/main.rs#L105) が既定値として `models/silero_vad.onnx` を解決（`--vad` オプションで変更可：[src/main.rs](../../src/main.rs#L123)）。
+2. **純 Rust でメモリ展開（起動時・言語モデル切替時）**：[src/main.rs](../../src/main.rs#L469) の `Models::load_file(model_path, vad_path)` → [vendor/tinyasr/src/lib.rs](../../vendor/tinyasr/src/lib.rs#L170-L174) → `Vad::from_onnx()`（[vendor/tinyasr/src/vad.rs](../../vendor/tinyasr/src/vad.rs#L56-L89)）。
+   - ※ **ONNX Runtime は使っていません**。`vad.rs` が `.onnx` から重みを直接読み出し、純 Rust の STFT・Conv・LSTM 計算で推論します（Silero VAD v5 / v6 の 16kHz ブランチ対応）。
+3. **認識実行のたびに利用（`Fn` を離した時）**：[src/main.rs](../../src/main.rs#L204-L222) の `transcribe_pcm()` が `Transcription::new(models, lang, beam)` → `push(pcm)` → `finish()` → `for piece in tr` を呼ぶと、内部の `heard_to()`（[vendor/tinyasr/src/file.rs](../../vendor/tinyasr/src/file.rs#L149-L168)）が実行されます。
+   - 音声を `512` サンプル（`32 ms`）ごとに `self.m.vad.chunk(...)` へ通し、ヒステリシス閾値（`vad_on` / `vad_off`）で `40 ms` フレーム単位の発話フラグ `self.vf` を生成する。
+   - **無音スキップ**：声が見つからなければ認識をスキップして `<no speech>` になる（例：短い無音録音を高速に弾く）。
+   - **ポーズ・発話終了の切り分け**：[vendor/tinyasr/src/file.rs](../../vendor/tinyasr/src/file.rs#L177-L181)・[L288-L301](../../vendor/tinyasr/src/file.rs#L288-L301) で、無音区間（ポーズ）や発話終了（EOU）を検出して認識チャンクを切り分ける。
+
+※ 一方、[src/audio.rs](../../src/audio.rs) 側は VAD を使っておらず、`Fn` キーを押している間の音声を丸ごと録音して `transcribe_pcm()` へ渡す役割だけです。また `vendor/tinyasr/src/session.rs`（ライブストリーミング用）にも同様の VAD 処理がありますが、本アプリは `file.rs` の `Transcription` API を利用しています。
+
+---
+
 ## Q. `tinyasr` のベンチマーク表の見方が分からない
 
 公式ベンチマーク（`https://dkaraush.github.io/tinyasr/benchmark.html`）は以下のルールで読みます。

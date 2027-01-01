@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.44)
+
+### ドキュメント追加
+
+- [docs/faq/models-and-benchmark.md](./docs/faq/models-and-benchmark.md)：`silero_vad.onnx` が本プロジェクト内で実際にどの箇所（`src/main.rs` → `lib.rs` → `vad.rs` → `file.rs`）で使われているかの解説とソースリンクを追記。
+
+---
+
 ## 2027-01-01 (v0.1.43)
 
 ### ドキュメント追加
