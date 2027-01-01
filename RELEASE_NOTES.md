@@ -1,0 +1,51 @@
+# リリース履歴 (RELEASE_NOTES.md)
+
+`tinyasr-dictation`（macOS 向け純 Rust Push-to-Talk 音声入力デーモン）の変更履歴です。新しい日付を先頭に記載します。
+
+---
+
+## 2027-01-01 (v0.1.2)
+
+### 追加（GitHub 公開 & GitHub Pages 自動配信）
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`docs/rust-study/` を `mdBook` 形式へ変換し、相対ソースリンク（`../../src/...#L..`）を GitHub の該当行 URL（`shunos-io/tinyasr-dictation/blob/main/...`）へ自動変換、GitHub Alerts と Mermaid 図にも対応。
+- [.github/workflows/pages.yml](./.github/workflows/pages.yml)：`main` への Push 時に `docs/rust-study/` を `mdBook` でビルドし GitHub Pages へ自動デプロイするワークフローを追加。
+- [.gitignore](./.gitignore)：ビルド用一時ディレクトリ `/.pages-build/` を除外対象に追加。
+- [README.md](./README.md)：GitHub Pages 公開 URL（`https://shunos-io.github.io/tinyasr-dictation/`）を追記。
+
+---
+
+## 2027-01-01 (v0.1.1)
+
+### 変更（`tinyasr-eval` からの独立化）
+- [Cargo.toml](./Cargo.toml)：`tinyasr` の参照先を `../tinyasr-eval/vendor/tinyasr` から同梱の `vendor/tinyasr` へ変更。
+- `vendor/tinyasr/`：公式 `dkaraush/tinyasr`（コミット `388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454`、Apache-2.0、`.git/` 除外）をリポジトリ内に同梱し、[vendor/UPSTREAM.md](./vendor/UPSTREAM.md) を追加。
+- [src/main.rs](./src/main.rs)：`default_asset_path()` から `../tinyasr-eval/models` 参照を削除し、`models/`（＋環境変数 `TINYASR_MODELS_DIR`）のみを参照するよう変更。
+- [scripts/fetch-models.sh](./scripts/fetch-models.sh)：公式 Hugging Face から `zh.tzf` / `silero_vad.onnx` / `tinypar.tpar` を `models/` へ取得・展開するスクリプトを追加（ローカル `models/` へ配置済み）。
+- [.gitignore](./.gitignore)：`/target/` と `/models/*.tzf` / `*.onnx` / `*.tpar` / `*.gz` を除外対象として追加。
+- [AGENTS.md](./AGENTS.md) / [README.md](./README.md) / [docs/rust-study/](./docs/rust-study/README.md)：独立構成に合わせて説明とソース行リンクを更新。
+
+---
+
+## 2027-01-01 (v0.1.0)
+
+### 追加
+- [docs/rust-study/](./docs/rust-study/README.md)：`tinyasr-dictation` の実装を題材にした章別 Rust 学習ドキュメント（第1章〜第6章・全ソース行リンク付き）を新規追加。
+- **Phase 1 MVP 初回実装**
+  - [Cargo.toml](./Cargo.toml)：`tinyasr`（`../tinyasr-eval/vendor/tinyasr` 参照）と `cpal = "0.15"` のみの最小構成。
+  - [src/audio.rs](./src/audio.rs)：専用スレッド上で `cpal` 入力ストリームを管理（録音中のみマイクオープン）。`f32` / `i16` / `u16`・マルチチャンネル入力をモノラル平均化し、線形補間で 16kHz へリサンプリング（単体テスト付き）。
+  - [src/macos.rs](./src/macos.rs)：
+    - listen-only `CGEventTap` による `Fn` キー（`kVK_Function = 63` + `kCGEventFlagMaskSecondaryFn`）監視。矢印キー等の誤爆を除外し、他修飾キー併用時はスキップ。タイムアウト無効化（`kCGEventTapDisabledByTimeout` / `ByUserInput`）時の自動再有効化に対応。
+    - `AXIsProcessTrusted()` によるアクセシビリティ権限確認。
+    - `pbpaste` / `pbcopy` + `CGEventPost`（`Cmd+V`）による貼り付けおよびプレーンテキスト退避・復元。
+  - [src/main.rs](./src/main.rs)：
+    - モデル常駐ロード・起動時言語コード検証・`--min-ms` 短押し無視・`--no-paste` デバッグ出力・`--check-permissions`・`--context` / `--context-file`（`set_context_phrases` ホットワード指定）。
+    - `../tinyasr-eval/models/` を自動探索するためどの作業ディレクトリから起動しても既定モデルを検出可能。
+  - [scripts/rebuild.sh](./scripts/rebuild.sh)：release ビルド＋`Apple Development` 証明書／固定 identifier（`com.tinyasr.dictation`）署名・検証スクリプト。
+  - [AGENTS.md](./AGENTS.md) / [README.md](./README.md) を整備。
+
+### 変更
+- [README.md](./README.md)：「2. 初回設定（macOS）」に、アクセシビリティ／マイク設定画面を一発で開く `open "x-apple.systempreferences:..."` コマンド、`open -R` でのバイナリ表示、左メニュー直下の「アクセシビリティ」との取り違え注意、権限の用途・確認手順・ターミナル起動時の補足を追記。
+
+### 既知の制限・未確認事項
+- クリップボード退避・復元はプレーンテキスト（`pbpaste` / `pbcopy`）のみ対応（画像等の非テキスト内容は保持されません）。
+- 実機でのアクセシビリティ / マイク権限付与後の `Fn` キー長押し録音・`Cmd+V` 自動貼り付け・M1 MacBook Pro（2020）実測性能は未確認。

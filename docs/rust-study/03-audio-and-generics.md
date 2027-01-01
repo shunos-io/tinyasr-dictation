@@ -1,0 +1,56 @@
+# 第3章: 音声処理・スライス・クロージャ・単体テスト
+
+`src/audio.rs` は、マイク入力のフォーマット差を吸収して 16kHz mono の `Vec<f32>` に変換するモジュールです。イテレータ・クロージャ・単体テストの読み方が学べます。
+
+---
+
+## 1. `match` によるサンプル形式の分岐
+
+参照: [src/audio.rs (L101-L160)](../../src/audio.rs#L101-L160)
+
+- `let supported = device.default_input_config()?;` 相当の処理で得た `sample_format` を `match`（[src/audio.rs#L118-L147](../../src/audio.rs#L118-L147)）で分岐している。
+- `SampleFormat::F32` / `I16` / `U16` の 3 形式に対応し、それ以外は `other => return Err(...)`（[src/audio.rs#L146](../../src/audio.rs#L146)）で安全に弾く（網羅性チェック）。
+- `move |data: &[f32], _| append_mono_f32(&buf, data, channels)`（[src/audio.rs#L123](../../src/audio.rs#L123)）：
+  - **`move` クロージャ**：`buf`（`Arc::clone` した参照カウント付きポインタ）の所有権をコールバック内へ移動させる。音声スレッドがコールバックを呼び続けるため、借用のままではライフタイムエラーになる。
+- `let stream = match ... { ... }.map_err(...)?;`（[src/audio.rs#L118-L148](../../src/audio.rs#L118-L148)）：`match` 式全体が `Result<Stream, _>` を返すため、そのまま `.map_err(...)` をチェーンできる。
+
+---
+
+## 2. イテレータと `chunks_exact`
+
+参照: [src/audio.rs (L162-L194)](../../src/audio.rs#L162-L194)
+
+- `let Ok(mut out) = buf.lock() else { return; };`（[src/audio.rs#L163](../../src/audio.rs#L163)）：`let ... else` 構文（ロックが poison された場合にすぐ抜ける）。
+- `data.chunks_exact(channels)`（[src/audio.rs#L167](../../src/audio.rs#L167)）：ステレオ（`channels = 2`）なら `[L, R]` ずつ切り出すイテレータ。
+- `frame.iter().copied().sum()`（[src/audio.rs#L168](../../src/audio.rs#L168)）：全チャンネルを合計し、`inv` を掛けて平均化 → `.clamp(-1.0, 1.0)` で範囲内に収める。
+- **リファクタリングのチャンス**：`append_mono_f32` / `i16` / `u16` は変換式以外がほぼ同じです（第 6 章の課題 1 でジェネリクス化に挑戦できます）。
+
+---
+
+## 3. 線形リサンプリング（`f64` 位置計算 + `f32` 補間）
+
+参照: [src/audio.rs (L196-L220)](../../src/audio.rs#L196-L220)
+
+- ガード節（[src/audio.rs#L197-L202](../../src/audio.rs#L197-L202)）：空入力や `src_rate == 0`、`src_rate == dst_rate` を先に処理してゼロ除算や不要な計算を防ぐ。
+- `Vec::with_capacity(out_len)`（[src/audio.rs#L205](../../src/audio.rs#L205)）：出力サイズを先に確保して再アロケーションを避ける。
+- 位置 `src_pos` だけ `f64` で計算して累積誤差を抑え、値 `s0 + (s1 - s0) * frac` は `f32` で補間している（[src/audio.rs#L208-L217](../../src/audio.rs#L208-L217)）。
+
+---
+
+## 4. `#[cfg(test)]` による単体テスト
+
+参照: [src/audio.rs (L222-L235)](../../src/audio.rs#L222-L235)
+
+- `#[cfg(test)]` が付いたモジュールは **`cargo test` のときだけコンパイル** される（本番バイナリは太らない）。
+- `assert_eq!`（完全一致）と `assert!((a - b).abs() < eps)`（浮動小数点の誤差許容比較）の使い分けに注目（[src/audio.rs#L229-L233](../../src/audio.rs#L229-L233)）。
+
+---
+
+## 確認コマンド
+
+```zsh
+cd /path/to/tinyasr-dictation
+cargo test
+```
+
+前章: [第2章: struct / Option / Result と CLI 引数パース](./02-cli-and-errors.md) / 次章: [第4章: スレッド・mpsc・Arc<Mutex<T>>・Drop](./04-concurrency-and-drop.md)
