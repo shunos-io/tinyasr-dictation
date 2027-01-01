@@ -52,7 +52,7 @@ flowchart LR
 
 ## 目次・進捗チェックリスト
 
-### 導入（まず動かす・文法スニペット集）
+### 導入（まず動かす）
 
 - [ ] [第0章: Hello, world! と基本の実行](./00-hello-world.md) — `fn main()`、`println!`、`let` / `let mut`、関数（Playground 実行対応）
   - [条件分岐（if / match）](./snippets/control-flow.md)

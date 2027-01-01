@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.27)
+
+### 変更
+
+- [docs/rust-study/assets/custom.css](./docs/rust-study/assets/custom.css)：`ol.chapter .section` の `padding-inline-start` を `.toc-sub` と同じ `0.9em` に揃え、`第0章` 配下の `Hello, world! と基本の実行` と 4 つの文法スニペット項目が同じインデント位置に揃うよう調整。
+- [docs/rust-study/README.md](./docs/rust-study/README.md)：見出しから不要な `・文法スニペット集` を削除。
+
+---
+
 ## 2027-01-01 (v0.1.26)
 
 ### 変更
