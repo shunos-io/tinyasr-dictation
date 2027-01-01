@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.50)
+
+### ドキュメント追加
+
+- [docs/faq/models-and-benchmark.md](./docs/faq/models-and-benchmark.md)：`Cohere Transcribe 2` の開発・公開元（Cohere / Cohere Labs、2026 年 12 月 7 日公開、Apache 2.0、2B / Nano 450M、14 言語対応）および `tinyasr` との位置づけの違いを追記。
+
+---
+
 ## 2027-01-01 (v0.1.49)
 
 ### ドキュメント追加

@@ -97,6 +97,24 @@
 
 ---
 
+## Q. `Cohere Transcribe 2` はどこのモデル？だれが公表したモデル？
+
+**結論**：カナダの AI 企業 **Cohere**（研究部門 **Cohere Labs**）が **2026 年 12 月 7 日** に公開したオープンウェイト音声認識（ASR）モデル群です。
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 公開元 | Cohere / Cohere Labs（Hugging Face: `CohereLabs`） |
+| 公開日 | 2026 年 12 月 7 日（公式ブログ・発表） |
+| ライセンス | **Apache 2.0**（商用利用・改変・再配布可） |
+| ラインナップ | `cohere-transcribe-2.0`（**2B** / 約 `4.0 GB`）<br>`cohere-transcribe-2.0-nano`（**450M** / 約 `900 MB`） |
+| 対応言語 | 14 言語（日本語・英語・中国語・韓国語・スペイン語・フランス語・ドイツ語・イタリア語・ポルトガル語・オランダ語・ポーランド語・ギリシャ語・ベトナム語・アラビア語） |
+| 構造・機能 | FastConformer エンコーダ＋軽量 Transformer デコーダ。自動言語判定、単語タイムスタンプ、`Verbatim`（言い淀み保持）／`Clean`（除去）モード、Forced Alignment 対応 |
+
+- **配布先**：Hugging Face の `CohereLabs/cohere-transcribe-2.0`（`-nano` / `-vllm` 版あり）、`transformers` v5.27.0 以降でネイティブ対応。
+- **`tinyasr` との違い**：`tinyasr` は約 `34〜41 MB`（約 60M）で CPU のみでも超高速に常駐できる超軽量モデル。`Cohere Transcribe 2`（2B / `4.0 GB`）は日本語精度が一段高い（FLEURS `2.33` / ReazonSpeech `7.12`）一方、`Nano`（450M / `900 MB`）でも `tinyasr` の 20 倍超のサイズがあり、目的とする軽量さ・リソース要件が異なる。
+
+---
+
 ## Q. 自分の音声を使ってこのモデルをもっと使いやすくできる？
 
 **結論**：できます。ただし直接の再学習（ファインチューニング）は手間が大きいため、効果が出やすく手軽な順に進めるのがおすすめです。
