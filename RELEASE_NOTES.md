@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.62)
+
+### ドキュメント追加
+
+- [docs/faq/macos-and-troubleshooting.md](./docs/faq/macos-and-troubleshooting.md)：Gemini Web 入力の FAQ に、修正前（`v0.1.40`〜`v0.1.59`）にできなかったこと・原因（Chrome / Obsidian の `-25212` 誤判定）・当時のログ例・修正前後の比較表を追記。
+
+---
+
 ## 2027-01-01 (v0.1.61)
 
 ### ドキュメント追加

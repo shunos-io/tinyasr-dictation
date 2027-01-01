@@ -108,6 +108,26 @@ defaults write com.apple.HIToolbox AppleFnUsageType -int 0
    - `CGEventCreateKeyboardEvent`（`V` キー＋`Command` フラグ）で `key_down` → `10 ms` → `key_up` を `CGEventPost(K_CG_HID_EVENT_TAP, ...)` へ送信
 5. **クリップボード復元**：既定 `250 ms`（`--restore-delay-ms`）待機後、退避しておいた元のテキストを `pbcopy` で書き戻す。
 
+### 修正前（`v0.1.40`〜`v0.1.59`）にできなかったこと・原因
+
+- **できなかったこと**：Chrome の Gemini Web 入力欄や Obsidian にカーソルを置いて `Fn` キーで話しても、認識テキストはクリップボードにコピーされるだけで **入力欄へ自動貼り付けされなかった**（手動で `Cmd+V` を押さないと入らない状態）。
+- **原因**：`v0.1.40` でカーソルなし時の誤貼り付け防止を追加した際、`AXFocusedUIElement` が `kAXErrorNoValue (-25212)` を返したら無条件で `NotEditable`（「入力欄なし」）と判定していた。Chrome や Obsidian は既定でアクセシビリティツリーを無効化しているため（`AXEnhancedUserInterface` / `AXManualAccessibility` が `false`）、実際に入力欄へカーソルがあっても `-25212` が返っていた。
+- **当時のログ例**：
+
+  ```text
+  [paste] no editable cursor -> copied to clipboard (app=com.google.Chrome focused_err=-25212)
+  ```
+
+- **修正前後の挙動比較**：
+
+  | 場面 | 修正前（`v0.1.40`〜`v0.1.59`） | 修正後（`v0.1.60` 以降） |
+  | :--- | :--- | :--- |
+  | Chrome（Gemini Web 入力欄） | コピーのみ（自動貼り付け不可） | `Unknown` として `Cmd+V`＋復元（実機 **未確認**） |
+  | Obsidian（既定設定） | コピーのみ（自動貼り付け不可） | `Unknown` として `Cmd+V`＋復元（実機 **未確認**） |
+  | VS Code / iTerm2（入力欄） | `Cmd+V`＋復元 | 変更なし（`Cmd+V`＋復元） |
+  | Finder 一覧・デスクトップ | コピーのみ（`COPY` 表示） | 変更なし（コピーのみ・`COPY` 表示） |
+  | Chrome 等で本当に入力欄なし | コピーのみ（`COPY` 表示） | `Cmd+V`＋復元（トレードオフ） |
+
 ### この方式の特徴と制約
 
 - **どのアプリでも共通で動く**：Gemini 専用ではなく、Chrome の他のサイト・VS Code・iTerm2・Obsidian など、カーソルのある入力欄へそのまま貼り付けられる。
