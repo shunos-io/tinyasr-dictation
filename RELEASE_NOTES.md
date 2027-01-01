@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.30)
+
+### 変更
+
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)・[docs/rust-study/assets/custom.css](./docs/rust-study/assets/custom.css)・[docs/rust-study/README.md](./docs/rust-study/README.md)：`導入` 配下の `Hello, world! と基本の実行` と 4 つのスニペット項目のネストを解除し、すべて同じ左インデント位置に揃えた。
+
+---
+
 ## 2027-01-01 (v0.1.29)
 
 ### 変更

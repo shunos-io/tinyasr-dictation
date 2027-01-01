@@ -191,16 +191,6 @@ ol.chapter .chapter-item > a {
   padding: 0.18em 0;
 }
 
-ol.chapter .section {
-  padding-inline-start: 1.1em;
-  margin: 0;
-}
-
-ol.chapter .section .chapter-item {
-  margin: 0.22em 0;
-  line-height: 1.4;
-}
-
 @media (prefers-color-scheme: dark) {
   html:not(.light):not(.rust) ol.chapter .part-title {
     border-bottom-color: rgba(203, 213, 225, 0.2);
