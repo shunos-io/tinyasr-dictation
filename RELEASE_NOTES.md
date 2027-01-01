@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.12)
+
+### 追加
+
+- [docs/rust-study/assets/custom.css](./docs/rust-study/assets/custom.css)：GitHub Pages（mdBook）向けに `Inter` + `Noto Sans JP` + `JetBrains Mono`（Google Fonts）を適用し、日本語の行間（`1.75`）・箇条書き余白・インラインコードの枠と背景（ライト／ダーク対応）・見出し／本文の折り返しバランス（`balance` / `pretty`）を調整。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`custom.css` を `additional-css` の先頭に追加。
+
+---
+
 ## 2027-01-01 (v0.1.11)
 
 ### 追加

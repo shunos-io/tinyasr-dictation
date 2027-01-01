@@ -176,7 +176,7 @@ def main() -> None:
             html_txt = html_txt.replace('data-source-base="../../../"', f'data-source-base="{BLOB_BASE}"')
             html_txt = html_txt.replace('href="../../../', f'href="{BLOB_BASE}')
             standalone_html.write_text(html_txt, encoding="utf-8")
-        for css_name in ("flow-demo.css", "code-embed.css"):
+        for css_name in ("custom.css", "flow-demo.css", "code-embed.css"):
             css_src = ASSETS_DIR / css_name
             if css_src.exists():
                 shutil.copy2(css_src, OUT_DIR / css_name)
