@@ -53,6 +53,8 @@ fn main() {
 - **`Option<PathBuf>`**：`para: None` に書き換えて実行すると、`else` 側の `para = (disabled)` が表示されます。
 - **`vec![...]`**：可変長配列 `Vec<String>` を手軽に作るマクロ（後から `.push(...)` で追加可能）。
 
+> 関連スニペット：[struct・enum](./snippets/struct-enum.md) / [Option・Result・? 演算子](./snippets/option-result.md)
+
 ---
 
 ## 2. `env!` マクロとパス解決
@@ -76,6 +78,8 @@ fn main() {
   - `Option` → `Result` に変換（`.ok_or(...)`）し、`?` でエラーなら即 `return Err(...)`。
 - `map_err(|_| format!(...))?`（[src/main.rs#L72](../../src/main.rs#L72)）：標準の `ParseIntError` を分かりやすい `String` エラーメッセージに変換。
 - 末尾の `Ok(Config { ... })`（[src/main.rs#L117-L129](../../src/main.rs#L117-L129)）：Rust では **セミコロンなしの最後の式** が戻り値になる（また変数名とフィールド名が同じときは省略記法 `model,` が使える）。
+
+> 関連スニペット：[Option・Result・? 演算子](./snippets/option-result.md)
 
 ---
 

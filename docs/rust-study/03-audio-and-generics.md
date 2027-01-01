@@ -55,6 +55,8 @@ fn main() {
 - **`break` 不要**：最初に一致した枝だけが実行されるため、他言語のような `break` の書き忘れ（フォールスルー）が起きません。
 - **`src/audio.rs` との対応**：`match sample_format` でも同じく、`F32` / `I16` / `U16` 以外の形式が来た場合に `other => return Err(...)` で安全にエラーへ落としています。
 
+> 関連スニペット：[条件分岐（if / match）](./snippets/control-flow.md)
+
 ---
 
 ## 2. イテレータと `chunks_exact`

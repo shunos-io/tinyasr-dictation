@@ -31,14 +31,30 @@ ALERT_LABELS = {
     "CAUTION": "**警告**",
 }
 
-CHAPTERS = [
-    ("README.md", "はじめに（全体像・目次）"),
+INTRO_CHAPTERS = [
+    ("00-hello-world.md", "第0章: Hello, world! と基本の実行"),
+]
+
+MAIN_CHAPTERS = [
     ("01-overview-and-cargo.md", "第1章: プロジェクト全体像と Cargo.toml"),
     ("02-cli-and-errors.md", "第2章: struct / Option / Result と CLI 引数パース"),
     ("03-audio-and-generics.md", "第3章: 音声処理・スライス・クロージャ・単体テスト"),
     ("04-concurrency-and-drop.md", "第4章: スレッド・mpsc・Arc<Mutex<T>>・Drop"),
     ("05-ffi-and-unsafe.md", "第5章: FFI・unsafe と macOS API 連携"),
     ("06-exercises.md", "第6章: 手を動かすリファクタリング・機能追加課題"),
+]
+
+SNIPPET_PAGES = [
+    ("snippets/control-flow.md", "条件分岐（if / match）"),
+    ("snippets/struct-enum.md", "struct・enum"),
+    ("snippets/option-result.md", "Option・Result・? 演算子"),
+]
+
+CHAPTERS = [
+    ("README.md", "はじめに（全体像・目次）"),
+    *INTRO_CHAPTERS,
+    *MAIN_CHAPTERS,
+    *SNIPPET_PAGES,
 ]
 
 
@@ -116,6 +132,9 @@ def rewrite_links(text: str) -> str:
         url = match.group(2)
         if url.startswith(("http://", "https://", "mailto:", "#")):
             return match.group(0)
+        if url.startswith("../../../"):
+            rel_path = url[len("../../../") :]
+            return f"[{label}]({BLOB_BASE}{rel_path})"
         if url.startswith("../../"):
             rel_path = url[len("../../") :]
             return f"[{label}]({BLOB_BASE}{rel_path})"
@@ -164,7 +183,9 @@ def main() -> None:
             rendered = rendered.replace(token, block_md)
         if filename == "README.md" and FLOW_DEMO_MARKER in rendered:
             rendered = rendered.replace(FLOW_DEMO_MARKER, flow_demo_snippet)
-        (BOOK_SRC / filename).write_text(rendered, encoding="utf-8")
+        out_file = BOOK_SRC / filename
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        out_file.write_text(rendered, encoding="utf-8")
 
     additional_css = []
     additional_js = ["mermaid-init.js"]
@@ -197,12 +218,18 @@ def main() -> None:
     summary_lines = [
         "# Summary",
         "",
-        f"[はじめに（全体像・目次）](README.md)",
+        "[はじめに（全体像・目次）](README.md)",
         "",
-        "# 学習章",
+        "# 第0部: 基礎（まず動かす）",
         "",
     ]
-    for filename, title in CHAPTERS[1:]:
+    for filename, title in INTRO_CHAPTERS:
+        summary_lines.append(f"- [{title}]({filename})")
+    summary_lines.extend(["", "# 本編: tinyasr-dictation を読み解く", ""])
+    for filename, title in MAIN_CHAPTERS:
+        summary_lines.append(f"- [{title}]({filename})")
+    summary_lines.extend(["", "# 文法スニペット集（逆引き）", ""])
+    for filename, title in SNIPPET_PAGES:
         summary_lines.append(f"- [{title}]({filename})")
     (BOOK_SRC / "SUMMARY.md").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
 

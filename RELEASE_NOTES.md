@@ -4,6 +4,18 @@
 
 ---
 
+## 2027-01-01 (v0.1.21)
+
+### 追加
+
+- [docs/rust-study/00-hello-world.md](./docs/rust-study/00-hello-world.md)：`Hello, world!`・`let` / `let mut`・関数・手元 `cargo run` 手順をまとめた第0章（全サンプル Rust Playground 実行対応）を追加。
+- [docs/rust-study/snippets/](./docs/rust-study/snippets/)：文法単位の逆引きスニペット集（`control-flow.md`：`if` / `match`、`struct-enum.md`、`option-result.md`）を追加し、本編（第2・3章）および実ソース行と相互リンク。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`SUMMARY.md` を 3 部構成（`第0部: 基礎` / `本編` / `文法スニペット集`）に整理し、`snippets/` 配下の `../../../` リンク変換に対応。
+- [docs/rust-study/assets/inline-questions.js](./docs/rust-study/assets/inline-questions.js)：`sourceFileHint()` が `snippets/*.html` のソースパス（`docs/rust-study/snippets/*.md`）を正しく推定するよう修正。
+- [docs/rust-study/README.md](./docs/rust-study/README.md)・[README.md](./README.md)：目次構成と新章／スニペット追加手順を更新。
+
+---
+
 ## 2027-01-01 (v0.1.20)
 
 ### 追加

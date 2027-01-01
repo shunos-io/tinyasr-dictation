@@ -25,12 +25,12 @@
   }
 
   function sourceFileHint(path) {
-    var name = path.split('/').filter(Boolean).pop() || '';
-    if (!name || name === 'tinyasr-dictation' || name === 'index.html') {
+    var rel = path.replace(/^\/tinyasr-dictation\//, '').replace(/^\/+/, '');
+    if (!rel || rel === 'index.html') {
       return 'docs/rust-study/README.md';
     }
-    if (name.endsWith('.html')) {
-      return 'docs/rust-study/' + name.slice(0, -'.html'.length) + '.md';
+    if (rel.endsWith('.html')) {
+      return 'docs/rust-study/' + rel.slice(0, -'.html'.length) + '.md';
     }
     return 'docs/rust-study/README.md';
   }
