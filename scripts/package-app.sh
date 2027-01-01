@@ -49,10 +49,12 @@ cp "${PROJECT_DIR}/target/release/tinyasr-dictation" "${APP_DIR}/Contents/MacOS/
 chmod +x "${APP_DIR}/Contents/MacOS/tinyasr-dictation"
 
 cp "${MODELS_DIR}/zh.tzf" "${APP_DIR}/Contents/Resources/models/zh.tzf"
+for extra_model in "ja.tzf" "en-es-it-pt.tzf" "tinypar.tpar"; do
+  if [[ -f "${MODELS_DIR}/${extra_model}" ]]; then
+    cp "${MODELS_DIR}/${extra_model}" "${APP_DIR}/Contents/Resources/models/${extra_model}"
+  fi
+done
 cp "${MODELS_DIR}/silero_vad.onnx" "${APP_DIR}/Contents/Resources/models/silero_vad.onnx"
-if [[ -f "${MODELS_DIR}/tinypar.tpar" ]]; then
-  cp "${MODELS_DIR}/tinypar.tpar" "${APP_DIR}/Contents/Resources/models/tinypar.tpar"
-fi
 
 cat > "${APP_DIR}/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

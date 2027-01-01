@@ -23,6 +23,8 @@ fetch_and_extract() {
 }
 
 fetch_and_extract "zh.tzf"
+fetch_and_extract "ja.tzf"
+fetch_and_extract "en-es-it-pt.tzf"
 fetch_and_extract "silero_vad.onnx"
 fetch_and_extract "tinypar.tpar"
 

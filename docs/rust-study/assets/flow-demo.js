@@ -9,9 +9,9 @@
       clip: 'クリップボード: "old text"',
       caption: '1. 起動: 引数解析・アクセシビリティ権限確認・モデル常駐ロード後、CGEventTap の待機ループへ入ります。マイクはまだ開いていません。',
       links: [
-        { label: 'src/main.rs#L56-L137', key: 'main-args' },
-        { label: 'src/main.rs#L194-L218', key: 'main-init' },
-        { label: 'src/main.rs#L232-L315', key: 'main-loop' }
+        { label: 'src/main.rs#L104-L193', key: 'main-args' },
+        { label: 'src/main.rs#L279-L304', key: 'main-init' },
+        { label: 'src/main.rs#L306-L444', key: 'main-loop' }
       ]
     },
     {
@@ -54,7 +54,7 @@
       clip: '一時退避 → 復元: "old text"',
       caption: '5. 認識・自動貼付: --min-ms 以上なら tinyasr で推論し、pbpaste 退避 → pbcopy → Cmd+V 送信 → 待ち時間後に元の内容を復元します。',
       links: [
-        { label: 'src/main.rs#L270-L296', key: 'main-asr' },
+        { label: 'src/main.rs#L402-L431', key: 'main-asr' },
         { label: 'src/macos.rs#L280-L290', key: 'macos-paste' }
       ]
     },

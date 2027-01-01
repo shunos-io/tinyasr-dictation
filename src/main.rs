@@ -14,7 +14,54 @@ use tinyasr::{DEFAULT_BEAM, DEFAULT_CONTEXT_SCORE, Models, SAMPLE_RATE, Transcri
 
 use crate::audio::AudioRecorder;
 use crate::macos::{HotkeyEvent, install_fn_key_listener, is_accessibility_trusted, paste_text};
-use crate::menubar::{STATE_IDLE, STATE_NO_ACCESSIBILITY, STATE_RECORDING, STATE_TRANSCRIBING};
+use crate::menubar::{
+    LangMenuItem, STATE_IDLE, STATE_LOADING, STATE_NO_ACCESSIBILITY, STATE_RECORDING,
+    STATE_TRANSCRIBING,
+};
+
+struct LangPreset {
+    id: &'static str,
+    title: &'static str,
+    short_tag: &'static str,
+    model_file: &'static str,
+    lang: &'static str,
+}
+
+const LANG_PRESETS: [LangPreset; 4] = [
+    LangPreset {
+        id: "zh-Hans",
+        title: "中国語（簡体字）",
+        short_tag: "中",
+        model_file: "zh.tzf",
+        lang: "zh-Hans",
+    },
+    LangPreset {
+        id: "zh-Hant",
+        title: "中国語（繁体字）",
+        short_tag: "繁",
+        model_file: "zh.tzf",
+        lang: "zh-Hant",
+    },
+    LangPreset {
+        id: "ja",
+        title: "日本語",
+        short_tag: "日",
+        model_file: "ja.tzf",
+        lang: "ja",
+    },
+    LangPreset {
+        id: "en",
+        title: "英語",
+        short_tag: "EN",
+        model_file: "en-es-it-pt.tzf",
+        lang: "en",
+    },
+];
+
+enum WorkerEvent {
+    Hotkey(HotkeyEvent),
+    SwitchLang(usize),
+}
 
 struct Config {
     model: PathBuf,
@@ -27,6 +74,7 @@ struct Config {
     restore_delay_ms: u64,
     no_paste: bool,
     check_permissions: bool,
+    explicit_model_or_lang: bool,
     context_phrases: Vec<String>,
 }
 
@@ -65,15 +113,22 @@ fn parse_args() -> Result<Config, String> {
     let mut restore_delay_ms: u64 = 250;
     let mut no_paste = false;
     let mut check_permissions = false;
+    let mut explicit_model_or_lang = false;
     let mut context_phrases: Vec<String> = Vec::new();
 
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            "--model" => model = PathBuf::from(args.next().ok_or("--model requires a path")?),
+            "--model" => {
+                model = PathBuf::from(args.next().ok_or("--model requires a path")?);
+                explicit_model_or_lang = true;
+            }
             "--vad" => vad = PathBuf::from(args.next().ok_or("--vad requires a path")?),
             "--para" => para = Some(PathBuf::from(args.next().ok_or("--para requires a path")?)),
             "--no-para" => para = None,
-            "--lang" => lang = args.next().ok_or("--lang requires a code")?,
+            "--lang" => {
+                lang = args.next().ok_or("--lang requires a code")?;
+                explicit_model_or_lang = true;
+            }
             "--threads" => {
                 let v = args.next().ok_or("--threads requires a number")?;
                 threads = v.parse().map_err(|_| format!("invalid --threads: {v}"))?;
@@ -132,6 +187,7 @@ fn parse_args() -> Result<Config, String> {
         restore_delay_ms,
         no_paste,
         check_permissions,
+        explicit_model_or_lang,
         context_phrases,
     })
 }
@@ -177,8 +233,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
+fn build_lang_menu_items() -> [LangMenuItem; 4] {
+    std::array::from_fn(|i| {
+        let p = &LANG_PRESETS[i];
+        LangMenuItem {
+            title: p.title,
+            short_tag: p.short_tag,
+            available: default_asset_path(p.model_file).exists(),
+        }
+    })
+}
+
 fn run_app() -> Result<(), Box<dyn std::error::Error>> {
-    let cfg = parse_args().map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
+    let mut cfg =
+        parse_args().map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
+
+    if !cfg.explicit_model_or_lang {
+        if let Some(saved_idx) = load_saved_lang_idx() {
+            let p = &LANG_PRESETS[saved_idx];
+            let saved_model = default_asset_path(p.model_file);
+            if saved_model.exists() {
+                cfg.model = saved_model;
+                cfg.lang = p.lang.to_string();
+            }
+        }
+    }
 
     if cfg.check_permissions {
         let ax = is_accessibility_trusted();
@@ -191,31 +270,26 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
+    let menu_items = build_lang_menu_items();
+    let initial_lang_idx = LANG_PRESETS
+        .iter()
+        .position(|p| p.lang == cfg.lang)
+        .unwrap_or(0);
+
     if !is_accessibility_trusted() {
         let msg = "Accessibility permission is required to monitor the Fn key and send Cmd+V. Enable this binary in System Settings > Privacy & Security > Accessibility.";
         if !std::io::stdout().is_terminal() && !std::io::stderr().is_terminal() {
             log_err(&format!("[error] {msg}"));
-            menubar::run_menu_bar(STATE_NO_ACCESSIBILITY, "権限未付与（再起動後に有効）");
+            menubar::run_menu_bar(STATE_NO_ACCESSIBILITY, &menu_items, initial_lang_idx, |_| {});
             return Ok(());
         }
         return Err(msg.into());
     }
 
-    let t_load = Instant::now();
-    let mut models = Models::load_file(&cfg.model, &cfg.vad)
-        .map_err(|e| format!("Models::load_file failed: {e} (run ./scripts/fetch-models.sh if models are missing)"))?;
-    if let Some(para_path) = cfg.para.as_deref() {
-        models
-            .set_para_file(Some(para_path))
-            .map_err(|e| format!("Models::set_para_file failed: {e}"))?;
-    }
-    models.set_threads(cfg.threads);
-    let load_ms = t_load.elapsed().as_secs_f64() * 1000.0;
-
+    let (mut models, load_ms) =
+        load_asr_models(&cfg.model, &cfg.vad, cfg.para.as_deref(), cfg.threads, &cfg.lang, cfg.beam)?;
+    let mut active_model = cfg.model.clone();
     let langs = models.langs();
-    // Validate selected language upfront instead of waiting until the first Fn key press.
-    let _ = Transcription::new(&models, &cfg.lang, cfg.beam)
-        .map_err(|e| format!("invalid --lang '{}': {e}", cfg.lang))?;
     log_out(&format!("[ready] tinyasr v{} | load={load_ms:.1} ms", tinyasr::version()));
     log_out(&format!("[ready] model={} | langs={langs:?} | selected={}", cfg.model.display(), cfg.lang));
     log_out(&format!(
@@ -229,11 +303,24 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
     log_out("[ready] Hold Fn to record, release to transcribe. Press Ctrl+C to quit.");
     log_out("[hint] Set System Settings > Keyboard > 'Press 🌐 key to' to 'Do Nothing' to avoid conflicts.");
 
-    let (tx, rx) = mpsc::channel::<HotkeyEvent>();
+    let (hk_tx, hk_rx) = mpsc::channel::<HotkeyEvent>();
+    let (wk_tx, wk_rx) = mpsc::channel::<WorkerEvent>();
+    let wk_tx_hk = wk_tx.clone();
+    thread::spawn(move || {
+        while let Ok(ev) = hk_rx.recv() {
+            if wk_tx_hk.send(WorkerEvent::Hotkey(ev)).is_err() {
+                break;
+            }
+        }
+    });
+
     let recorder = AudioRecorder::spawn();
     let min_samples = (SAMPLE_RATE as u64 * cfg.min_ms / 1000) as usize;
     let restore_delay = Duration::from_millis(cfg.restore_delay_ms);
-    let lang = cfg.lang.clone();
+    let mut lang = cfg.lang.clone();
+    let vad_path = cfg.vad.clone();
+    let para_path = cfg.para.clone();
+    let threads = cfg.threads;
     let beam = cfg.beam;
     let no_paste = cfg.no_paste;
     let context_owned = cfg.context_phrases.clone();
@@ -242,9 +329,54 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
         let context_refs: Vec<&str> = context_owned.iter().map(String::as_str).collect();
         let mut is_recording = false;
 
-        while let Ok(ev) = rx.recv() {
+        while let Ok(ev) = wk_rx.recv() {
             match ev {
-                HotkeyEvent::FnDown => {
+                WorkerEvent::SwitchLang(idx) => {
+                    if is_recording || idx >= LANG_PRESETS.len() {
+                        continue;
+                    }
+                    let preset = &LANG_PRESETS[idx];
+                    let target_model = default_asset_path(preset.model_file);
+                    if !target_model.exists() {
+                        log_err(&format!("[lang] model missing: {}", target_model.display()));
+                        continue;
+                    }
+                    if target_model == active_model {
+                        lang = preset.lang.to_string();
+                        save_lang_id(preset.id);
+                        menubar::set_active_lang(idx);
+                        log_out(&format!("[lang] selected={} (same model, 0 ms)", preset.lang));
+                        continue;
+                    }
+                    menubar::set_state(STATE_LOADING);
+                    match load_asr_models(
+                        &target_model,
+                        &vad_path,
+                        para_path.as_deref(),
+                        threads,
+                        preset.lang,
+                        beam,
+                    ) {
+                        Ok((new_models, ms)) => {
+                            models = new_models;
+                            let new_langs = models.langs();
+                            active_model = target_model.clone();
+                            lang = preset.lang.to_string();
+                            save_lang_id(preset.id);
+                            menubar::set_active_lang(idx);
+                            log_out(&format!(
+                                "[lang] switched | model={} | langs={new_langs:?} | selected={} | load={ms:.1} ms",
+                                target_model.display(),
+                                preset.lang
+                            ));
+                        }
+                        Err(err) => {
+                            log_err(&format!("[lang] switch failed: {err}"));
+                        }
+                    }
+                    menubar::set_state(STATE_IDLE);
+                }
+                WorkerEvent::Hotkey(HotkeyEvent::FnDown) => {
                     if is_recording {
                         continue;
                     }
@@ -253,7 +385,7 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                     log_err("[rec] start (Fn down)");
                     recorder.start();
                 }
-                HotkeyEvent::FnUp => {
+                WorkerEvent::Hotkey(HotkeyEvent::FnUp) => {
                     if !is_recording {
                         continue;
                     }
@@ -304,15 +436,55 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
 
-    let _tap_guard = install_fn_key_listener(tx)?;
-    let model_name = cfg
-        .model
-        .file_name()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "model".to_string());
-    let info_line = format!("モデル: {model_name} ({})", cfg.lang);
-    menubar::run_menu_bar(STATE_IDLE, &info_line);
+    let _tap_guard = install_fn_key_listener(hk_tx)?;
+    menubar::run_menu_bar(STATE_IDLE, &menu_items, initial_lang_idx, move |idx| {
+        let _ = wk_tx.send(WorkerEvent::SwitchLang(idx));
+    });
     Ok(())
+}
+
+fn load_asr_models(
+    model_path: &Path,
+    vad_path: &Path,
+    para_path: Option<&Path>,
+    threads: usize,
+    lang: &str,
+    beam: usize,
+) -> Result<(Models, f64), String> {
+    let t_load = Instant::now();
+    let mut models = Models::load_file(model_path, vad_path)
+        .map_err(|e| format!("Models::load_file failed: {e} (run ./scripts/fetch-models.sh if models are missing)"))?;
+    if let Some(pp) = para_path {
+        if let Err(err) = models.set_para_file(Some(pp)) {
+            log_err(&format!("[warn] Models::set_para_file skipped for {}: {err}", model_path.display()));
+        }
+    }
+    models.set_threads(threads);
+    // Validate selected language upfront instead of waiting until the first Fn key press.
+    let _ = Transcription::new(&models, lang, beam)
+        .map_err(|e| format!("invalid --lang '{lang}': {e}"))?;
+    Ok((models, t_load.elapsed().as_secs_f64() * 1000.0))
+}
+
+fn lang_pref_path() -> Option<PathBuf> {
+    let home = env::var_os("HOME")?;
+    Some(PathBuf::from(home).join("Library/Application Support/tinyasr-dictation/last-lang"))
+}
+
+fn load_saved_lang_idx() -> Option<usize> {
+    let id = fs::read_to_string(lang_pref_path()?).ok()?;
+    let trimmed = id.trim();
+    LANG_PRESETS.iter().position(|p| p.id == trimmed)
+}
+
+fn save_lang_id(id: &str) {
+    let Some(path) = lang_pref_path() else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(path, id);
 }
 
 fn bundle_asset_path(filename: &str) -> Option<PathBuf> {

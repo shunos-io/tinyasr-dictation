@@ -2,8 +2,8 @@ use std::ffi::{CString, c_char, c_void};
 use std::fs::{self, OpenOptions};
 use std::process::Command;
 use std::ptr;
-use std::sync::Once;
-use std::sync::atomic::{AtomicPtr, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicPtr, AtomicU8, AtomicUsize, Ordering};
+use std::sync::{Mutex, Once, OnceLock};
 
 use crate::app_log_path;
 
@@ -16,15 +16,33 @@ const NS_APPLICATION_ACTIVATION_POLICY_ACCESSORY: isize = 1;
 const NS_VARIABLE_STATUS_ITEM_LENGTH: f64 = -1.0;
 const NS_IMAGE_ONLY: usize = 1;
 const NS_IMAGE_LEFT: usize = 2;
+const NS_CONTROL_STATE_OFF: isize = 0;
+const NS_CONTROL_STATE_ON: isize = 1;
 
 pub const STATE_IDLE: u8 = 0;
 pub const STATE_RECORDING: u8 = 1;
 pub const STATE_TRANSCRIBING: u8 = 2;
 pub const STATE_NO_ACCESSIBILITY: u8 = 3;
+pub const STATE_LOADING: u8 = 4;
+
+pub struct LangMenuItem {
+    pub title: &'static str,
+    pub short_tag: &'static str,
+    pub available: bool,
+}
 
 static CURRENT_STATE: AtomicU8 = AtomicU8::new(STATE_IDLE);
+static ACTIVE_LANG_IDX: AtomicUsize = AtomicUsize::new(0);
 static STATUS_BUTTON: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 static STATUS_ITEM_LABEL: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
+static LANG_MENU_ITEMS: [AtomicPtr<c_void>; 4] = [
+    AtomicPtr::new(ptr::null_mut()),
+    AtomicPtr::new(ptr::null_mut()),
+    AtomicPtr::new(ptr::null_mut()),
+    AtomicPtr::new(ptr::null_mut()),
+];
+static LANG_SHORT_TAGS: OnceLock<[&'static str; 4]> = OnceLock::new();
+static ON_SELECT_LANG: OnceLock<Mutex<Box<dyn FnMut(usize) + Send + 'static>>> = OnceLock::new();
 static REGISTER_TARGET: Once = Once::new();
 
 #[link(name = "Foundation", kind = "framework")]
@@ -104,6 +122,12 @@ unsafe fn msg_bool_isize(obj: Id, s: Sel, a1: isize) -> bool {
     unsafe { f(obj, s, a1) }
 }
 
+unsafe fn msg_isize0(obj: Id, s: Sel) -> isize {
+    let f: unsafe extern "C" fn(Id, Sel) -> isize =
+        unsafe { std::mem::transmute(objc_msgSend as *const ()) };
+    unsafe { f(obj, s) }
+}
+
 unsafe fn msg_void0(obj: Id, s: Sel) {
     let f: unsafe extern "C" fn(Id, Sel) =
         unsafe { std::mem::transmute(objc_msgSend as *const ()) };
@@ -122,6 +146,12 @@ unsafe fn msg_void_bool(obj: Id, s: Sel, a1: bool) {
     unsafe { f(obj, s, a1) }
 }
 
+unsafe fn msg_void_isize(obj: Id, s: Sel, a1: isize) {
+    let f: unsafe extern "C" fn(Id, Sel, isize) =
+        unsafe { std::mem::transmute(objc_msgSend as *const ()) };
+    unsafe { f(obj, s, a1) }
+}
+
 unsafe fn msg_void_usize(obj: Id, s: Sel, a1: usize) {
     let f: unsafe extern "C" fn(Id, Sel, usize) =
         unsafe { std::mem::transmute(objc_msgSend as *const ()) };
@@ -131,12 +161,11 @@ unsafe fn msg_void_usize(obj: Id, s: Sel, a1: usize) {
 unsafe fn nsstring(text: &str) -> Id {
     let c = CString::new(text).unwrap_or_else(|_| CString::new("").unwrap());
     unsafe {
-        let s = msg_id1_cstr(
+        msg_id1_cstr(
             cls("NSString") as Id,
             sel("stringWithUTF8String:"),
             c.as_ptr(),
-        );
-        s
+        )
     }
 }
 
@@ -152,6 +181,21 @@ unsafe fn system_symbol(name: &str, desc: &str) -> Id {
             msg_void_bool(img, sel("setTemplate:"), true);
         }
         img
+    }
+}
+
+extern "C" fn on_select_lang(_this: Id, _cmd: Sel, sender: Id) {
+    if sender.is_null() {
+        return;
+    }
+    let tag = unsafe { msg_isize0(sender, sel("tag")) };
+    if tag < 0 {
+        return;
+    }
+    if let Some(cb) = ON_SELECT_LANG.get() {
+        if let Ok(mut guard) = cb.lock() {
+            guard(tag as usize);
+        }
     }
 }
 
@@ -187,6 +231,7 @@ fn target_class() -> Class {
         let target_cls = objc_allocateClassPair(super_cls, name.as_ptr(), 0);
         if !target_cls.is_null() {
             let types = CString::new("v@:@").unwrap();
+            class_addMethod(target_cls, sel("selectLang:"), on_select_lang, types.as_ptr());
             class_addMethod(target_cls, sel("openLog:"), on_open_log, types.as_ptr());
             class_addMethod(
                 target_cls,
@@ -223,11 +268,27 @@ unsafe fn make_menu_item(title: &str, action: Option<&'static str>, target: Id, 
 
 extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
     let state = CURRENT_STATE.load(Ordering::Relaxed);
+    let active_idx = ACTIVE_LANG_IDX.load(Ordering::Relaxed);
     let button = STATUS_BUTTON.load(Ordering::Relaxed);
     let status_item = STATUS_ITEM_LABEL.load(Ordering::Relaxed);
     if button.is_null() || status_item.is_null() {
         return;
     }
+
+    let short_tag = LANG_SHORT_TAGS
+        .get()
+        .and_then(|tags| tags.get(active_idx).copied())
+        .unwrap_or("");
+    let idle_btn_title = if short_tag.is_empty() {
+        String::new()
+    } else {
+        format!(" {short_tag}")
+    };
+    let idle_pos = if idle_btn_title.is_empty() {
+        NS_IMAGE_ONLY
+    } else {
+        NS_IMAGE_LEFT
+    };
 
     let (symbol, fallback_title, btn_title, img_pos, label, tooltip) = match state {
         STATE_RECORDING => (
@@ -246,6 +307,14 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
             "状態: 認識中…",
             "TinyASR Dictation — 認識中",
         ),
+        STATE_LOADING => (
+            "arrow.triangle.2.circlepath",
+            "...",
+            " ...",
+            NS_IMAGE_LEFT,
+            "状態: モデル切替中…",
+            "TinyASR Dictation — モデル切替中",
+        ),
         STATE_NO_ACCESSIBILITY => (
             "exclamationmark.triangle",
             "!",
@@ -256,9 +325,9 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
         ),
         _ => (
             "mic",
-            "ASR",
-            "",
-            NS_IMAGE_ONLY,
+            if short_tag.is_empty() { "ASR" } else { short_tag },
+            idle_btn_title.as_str(),
+            idle_pos,
             "状態: 待機中（Fn 長押しで録音）",
             "TinyASR Dictation — 待機中",
         ),
@@ -276,6 +345,18 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
         }
         msg_void1(button, sel("setToolTip:"), nsstring(tooltip));
         msg_void1(status_item, sel("setTitle:"), nsstring(label));
+
+        for (i, slot) in LANG_MENU_ITEMS.iter().enumerate() {
+            let item = slot.load(Ordering::Relaxed);
+            if !item.is_null() {
+                let mark = if i == active_idx && state != STATE_NO_ACCESSIBILITY {
+                    NS_CONTROL_STATE_ON
+                } else {
+                    NS_CONTROL_STATE_OFF
+                };
+                msg_void_isize(item, sel("setState:"), mark);
+            }
+        }
     }
 }
 
@@ -287,10 +368,33 @@ pub fn set_state(state: u8) {
     }
 }
 
+/// Updates the active language badge and menu checkmark from any thread.
+pub fn set_active_lang(idx: usize) {
+    ACTIVE_LANG_IDX.store(idx, Ordering::Relaxed);
+    unsafe {
+        dispatch_async_f(&_dispatch_main_q, ptr::null_mut(), apply_state_on_main);
+    }
+}
+
 /// Initializes the macOS menu bar icon (`NSStatusItem`) and runs `NSApplication`.
 /// Must be called on the main thread; drives the same main `CFRunLoop` as `CGEventTap`.
-pub fn run_menu_bar(initial_state: u8, info_line: &str) {
+pub fn run_menu_bar<F>(
+    initial_state: u8,
+    lang_items: &[LangMenuItem; 4],
+    initial_lang_idx: usize,
+    on_select: F,
+) where
+    F: FnMut(usize) + Send + 'static,
+{
     CURRENT_STATE.store(initial_state, Ordering::Relaxed);
+    ACTIVE_LANG_IDX.store(initial_lang_idx, Ordering::Relaxed);
+    let _ = LANG_SHORT_TAGS.set([
+        lang_items[0].short_tag,
+        lang_items[1].short_tag,
+        lang_items[2].short_tag,
+        lang_items[3].short_tag,
+    ]);
+    let _ = ON_SELECT_LANG.set(Mutex::new(Box::new(on_select)));
 
     unsafe {
         let app = msg_id0(cls("NSApplication") as Id, sel("sharedApplication"));
@@ -322,8 +426,25 @@ pub fn run_menu_bar(initial_state: u8, info_line: &str) {
         STATUS_ITEM_LABEL.store(state_item, Ordering::Relaxed);
         msg_void1(menu, sel("addItem:"), state_item);
 
-        let info_item = make_menu_item(info_line, None, target, "");
-        msg_void1(menu, sel("addItem:"), info_item);
+        let sep0 = msg_id0(cls("NSMenuItem") as Id, sel("separatorItem"));
+        msg_void1(menu, sel("addItem:"), sep0);
+
+        for (i, meta) in lang_items.iter().enumerate() {
+            let label = if meta.available {
+                meta.title.to_string()
+            } else {
+                format!("{}（モデル未配置）", meta.title)
+            };
+            let action = if meta.available {
+                Some("selectLang:")
+            } else {
+                None
+            };
+            let item = make_menu_item(&label, action, target, "");
+            msg_void_isize(item, sel("setTag:"), i as isize);
+            LANG_MENU_ITEMS[i].store(item, Ordering::Relaxed);
+            msg_void1(menu, sel("addItem:"), item);
+        }
 
         let sep1 = msg_id0(cls("NSMenuItem") as Id, sel("separatorItem"));
         msg_void1(menu, sel("addItem:"), sep1);

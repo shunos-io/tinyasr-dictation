@@ -27,7 +27,7 @@
 
 ## 課題 2（初級〜中級）: `String` エラーを独自 `enum` エラー型へ置き換える
 
-- **対象**: [src/main.rs (L49-L130)](../../src/main.rs#L56-L137)（慣れてきたら `audio.rs` / `macos.rs` も）
+- **対象**: [src/main.rs (L104-L193)](../../src/main.rs#L104-L193)（慣れてきたら `audio.rs` / `macos.rs` も）
 - **ゴール**: `enum AppError` を定義し、`std::fmt::Display` と `std::error::Error` を実装して `parse_args() -> Result<Config, AppError>` にする。
 - **学べる概念**: `enum`、トレイト実装、`?` 演算子、型安全なエラー設計。
 
@@ -43,7 +43,7 @@
 
 ## 課題 4（中級）: 録音スレッドのクリーン終了 ＋ 状態機械化 ＋ キャンセル
 
-- **対象**: [src/audio.rs (L17-L47)](../../src/audio.rs#L17-L47) / [src/main.rs (L223-L278)](../../src/main.rs#L241-L305)
+- **対象**: [src/audio.rs (L17-L47)](../../src/audio.rs#L17-L47) / [src/main.rs (L328-L437)](../../src/main.rs#L328-L437)
 - **ゴール**:
   1. `AudioRecorder` に `handle: Option<JoinHandle<()>>` を持たせ、`Drop` 時に `join()` する。
   2. `is_recording: bool` を `enum RecorderState { Idle, Recording }` に置き換える。

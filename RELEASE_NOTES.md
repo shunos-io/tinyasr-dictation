@@ -4,6 +4,20 @@
 
 ---
 
+## 2027-01-01 (v0.1.36)
+
+### 追加
+
+- [scripts/fetch-models.sh](./scripts/fetch-models.sh)・[scripts/package-app.sh](./scripts/package-app.sh)：日本語モデル `ja.tzf`（`ja` / `ja-Hira` / `ja-Kana`）および英語を含む多言語パック `en-es-it-pt.tzf`（`en` / `es` / `it` / `pt`）を取得・`.app` バンドルへ同梱。
+- [src/main.rs](./src/main.rs)・[src/menubar.rs](./src/menubar.rs)：メニューバーから **中国語（簡体字）／中国語（繁体字）／日本語／英語** を手動切替できる機能（ネイティブチェックマーク、メニューバー上の言語タグ `中` / `繁` / `日` / `EN`、選択言語の記憶 `~/Library/Application Support/tinyasr-dictation/last-lang`、モデル切替時の `STATE_LOADING` 表示）を追加。
+- [README.md](./README.md)：同梱モデル・言語切替手順を更新。
+
+### 未確認事項
+
+- メニューバーからの手動言語切替動作、日本語（`ja.tzf`）・英語（`en-es-it-pt.tzf`）の実機認識精度・`tinypar.tpar` との併用・M1 2020 実機計測は **未確認**。
+
+---
+
 ## 2027-01-01 (v0.1.35)
 
 ### 追加
