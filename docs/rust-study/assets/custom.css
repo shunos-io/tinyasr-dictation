@@ -24,6 +24,11 @@ body {
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.35;
+}
+
+.content main h2,
+.content main h3,
+.content main h4 {
   text-wrap: balance;
 }
 
@@ -124,20 +129,20 @@ html.ayu .content main .src-embed > summary code {
 }
 
 .utterances-section {
-  margin-top: 3rem;
-  padding-top: 1.25rem;
+  margin-top: 3em;
+  padding-top: 1.4em;
   border-top: 1px solid rgba(15, 23, 42, 0.16);
 }
 
 .utterances-section > h2 {
   margin-top: 0;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45em;
 }
 
 .utterances-note {
-  margin: 0 0 1rem;
-  font-size: 0.86rem;
-  opacity: 0.8;
+  margin: 0 0 1em;
+  font-size: 0.88em;
+  opacity: 0.82;
 }
 
 .utterances {

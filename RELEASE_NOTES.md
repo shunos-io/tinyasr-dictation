@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.17)
+
+### 修正
+
+- [docs/rust-study/assets/inline-questions.css](./docs/rust-study/assets/inline-questions.css)・[code-embed.css](./docs/rust-study/assets/code-embed.css)・[flow-demo.css](./docs/rust-study/assets/flow-demo.css)・[custom.css](./docs/rust-study/assets/custom.css)：mdBook 既定の `html { font-size: 62.5% }`（`1rem = 10px`）により小さく表示されていた単位を `rem` から `em`（親フォント基準）へ修正し、段落横 `+` ボタン・質問パネル・折りたたみ見出し・コメント注記を読みやすいサイズに拡大。`h1` の `text-wrap: balance` を外してカタカナ語の途中改行（`スライ / ス` 等）を抑制。
+
+---
+
 ## 2027-01-01 (v0.1.16)
 
 ### 追加

@@ -57,39 +57,39 @@ html.ayu .iq-panel {
   --iq-accent-soft: #ddf4ff;
   --iq-accent-text: #0550ae;
 
-  margin: 0.5rem 0 0.9rem;
-  padding: 0.75rem 0.85rem;
+  margin: 0.6em 0 1em;
+  padding: 0.9em 1.05em;
   border: 1px solid var(--iq-border);
-  border-left: 3px solid var(--iq-accent);
+  border-left: 4px solid var(--iq-accent);
   border-radius: 8px;
   background: var(--iq-bg);
   color: var(--iq-text);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-  font-size: 0.88rem;
+  font-size: 0.95em;
   line-height: 1.55;
 }
 
 .iq-add-btn {
   appearance: none;
   position: absolute;
-  top: 0.12em;
-  right: -2.2rem;
+  top: 0.05em;
+  right: -42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0 0.35rem;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 0.4em;
   border: 1px solid var(--iq-border);
   border-radius: 999px;
   background: var(--iq-surface);
   color: var(--iq-muted);
   font-family: var(--font-sans, sans-serif);
-  font-size: 0.78rem;
+  font-size: 1.15em;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.16;
+  opacity: 0.35;
   transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -112,7 +112,8 @@ html.ayu .iq-panel {
   border-color: var(--iq-accent);
   background: var(--iq-accent-soft);
   color: var(--iq-accent-text);
-  font-size: 0.72rem;
+  font-size: 0.8em;
+  padding: 0 0.55em;
 }
 
 .iq-add-btn:focus-visible,
@@ -125,53 +126,53 @@ html.ayu .iq-panel {
 
 @media (max-width: 960px) {
   .iq-target {
-    padding-right: 2.3rem;
+    padding-right: 42px;
   }
 
   .iq-add-btn {
     right: 0;
-    opacity: 0.7;
+    opacity: 0.75;
   }
 }
 
 @media (pointer: coarse) {
   .iq-target {
-    padding-right: 2.8rem;
+    padding-right: 46px;
   }
 
   .iq-add-btn {
     right: 0;
-    min-width: 30px;
-    min-height: 30px;
-    opacity: 0.85;
+    min-width: 34px;
+    min-height: 34px;
+    opacity: 0.88;
   }
 }
 
 .iq-excerpt {
-  margin: 0 0 0.55rem;
-  padding: 0.35rem 0.55rem;
-  border-left: 2px solid var(--iq-border);
+  margin: 0 0 0.65em;
+  padding: 0.45em 0.65em;
+  border-left: 3px solid var(--iq-border);
   color: var(--iq-muted);
-  font-size: 0.8rem;
+  font-size: 0.86em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .iq-existing {
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.75em;
   padding: 0;
   list-style: none;
 }
 
 .iq-existing li {
-  margin: 0.25rem 0;
-  line-height: 1.45;
+  margin: 0.3em 0;
+  line-height: 1.5;
 }
 
 .iq-existing-title {
-  margin: 0 0 0.25rem;
-  font-size: 0.78rem;
+  margin: 0 0 0.3em;
+  font-size: 0.86em;
   font-weight: 700;
   color: var(--iq-muted);
 }
@@ -185,50 +186,50 @@ html.ayu .iq-panel {
 
 .iq-label {
   display: block;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.35em;
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.92em;
 }
 
 .iq-textarea {
   display: block;
   width: 100%;
-  min-height: 4.5rem;
-  padding: 0.45rem 0.6rem;
+  min-height: 6em;
+  padding: 0.6em 0.75em;
   border: 1px solid var(--iq-border);
   border-radius: 6px;
   background: var(--iq-surface);
   color: var(--iq-text);
   font-family: inherit;
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font-size: 0.95em;
+  line-height: 1.55;
   resize: vertical;
   box-sizing: border-box;
 }
 
 .iq-hint {
-  margin: 0.4rem 0 0.55rem;
+  margin: 0.5em 0 0.7em;
   color: var(--iq-muted);
-  font-size: 0.76rem;
+  font-size: 0.84em;
 }
 
 .iq-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.55em;
 }
 
 .iq-btn {
   appearance: none;
-  min-height: 32px;
-  padding: 0.3rem 0.75rem;
+  min-height: 38px;
+  padding: 0.45em 1em;
   border: 1px solid var(--iq-border);
   border-radius: 6px;
   background: var(--iq-surface);
   color: var(--iq-text);
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.9em;
   font-weight: 600;
   cursor: pointer;
 }
@@ -253,7 +254,7 @@ html.ayu .iq-btn-primary {
 
 .iq-status {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.84em;
   color: var(--iq-muted);
 }
 
