@@ -4,6 +4,13 @@
 
 ---
 
+## 2027-01-01 (v0.1.6)
+
+### 追加
+- [docs/rust-study/01-overview-and-cargo.md](./docs/rust-study/01-overview-and-cargo.md)：Rust（`rustc` / `rustup`）と `cargo` の関係（Mermaid 図・他言語対応表・主要サブコマンド）および Mac への導入手順（`xcode-select`・`rustup`・動作確認・`edition = "2024"` の要件）を追加し、見出し番号を整理。
+
+---
+
 ## 2027-01-01 (v0.1.5)
 
 ### 変更

@@ -1,10 +1,85 @@
 # 第1章: プロジェクト全体像と Cargo.toml
 
-まずは Rust プロジェクトの「設計図」である `Cargo.toml` と、3 つの `.rs` ファイルがどう繋がっているかを確認します。
+まずは Rust と Cargo の関係・Mac への導入方法を確認してから、プロジェクトの「設計図」である `Cargo.toml` と 3 つの `.rs` ファイルがどう繋がっているかを見ていきます。
 
 ---
 
-## 1. `Cargo.toml` を読む
+## 1. Rust と Cargo の関係
+
+Rust の開発環境は、主に 3 つのツールが役割分担して動きます。
+
+```mermaid
+flowchart LR
+    Rustup["rustup (バージョン管理)"] -->|導入・更新| Cargo["cargo (ビルド / 依存管理 / テスト)"]
+    Toml["Cargo.toml / Cargo.lock"] --> Cargo
+    Crates["crates.io / vendor/tinyasr"] --> Cargo
+    Cargo -->|呼び出し| Rustc["rustc (Rust コンパイラ)"]
+    Rustc --> Bin["実行バイナリ (target/release/tinyasr-dictation)"]
+```
+
+| ツール / ファイル | 役割 | 他言語でのイメージ |
+| --- | --- | --- |
+| **`rustc`** | `.rs` ソースコードをネイティブ実行ファイルへ変換するコンパイラ本体（通常は直接叩かない） | `clang` / `swiftc` |
+| **`cargo`** | プロジェクト作成・依存ライブラリ（クレート）取得・ビルド・テスト・実行をまとめる司令塔 | `npm` / `uv` / SwiftPM |
+| **`rustup`** | `rustc`・`cargo`・`clippy`・`rustfmt` などのバージョン導入・切り替えツール | `nvm` / `pyenv` |
+| **`Cargo.toml`** | プロジェクト設定・依存クレートの宣言ファイル | `package.json` / `pyproject.toml` / `Package.swift` |
+| **`Cargo.lock`** | 実際に解決された依存バージョンの固定ファイル（再現ビルド用） | `package-lock.json` / `uv.lock` |
+
+### よく使う `cargo` コマンド
+
+| コマンド | 内容 |
+| --- | --- |
+| `cargo check` | バイナリ生成を省いて高速に型・コンパイルエラーだけ確認 |
+| `cargo build` / `cargo build --release` | デバッグ用 / 最適化済みの実行ファイルを `target/` 配下に生成 |
+| `cargo test` | `#[cfg(test)]` 内の単体テストを実行 |
+| `cargo run -- <引数>` | ビルドしてからそのまま実行（`--` 以降はアプリ側の引数） |
+
+> [!TIP]
+> 本プロジェクトではコード署名（TCC 権限維持）も必要なため、ソース変更後のビルドは `cargo build --release` 単体ではなく [scripts/rebuild.sh](../../scripts/rebuild.sh) を使います。
+
+---
+
+## 2. Mac への Rust 導入方法
+
+Apple Silicon / Intel どちらの Mac でも、公式推奨の **`rustup`** を使うのがもっとも確実です。
+
+1. **Xcode Command Line Tools を入れる**（リンク処理や macOS フレームワーク連携に必要）
+
+   ```zsh
+   xcode-select --install
+   ```
+
+   既にインストール済みの場合はその旨のメッセージが出るので次へ進みます。
+
+2. **`rustup` で Rust をインストールする**
+
+   ```zsh
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+
+   確認プロンプトでは既定の `1) Proceed with standard installation`（そのまま Enter）を選ぶと、`rustc`・`cargo`・`rustfmt`・`clippy` などが一式入ります。
+
+3. **PATH を反映する**（新しいターミナルを開くか、今のシェルで以下を実行）
+
+   ```zsh
+   source "$HOME/.cargo/env"
+   ```
+
+4. **インストール確認**
+
+   ```zsh
+   rustc --version
+   cargo --version
+   ```
+
+   本プロジェクトは `edition = "2024"` を使用しているため、**Rust 1.85 以上** が必要です（`rustup` で導入される最新安定版なら満たしています）。更新したいときは `rustup update` を実行します。
+
+> [!NOTE]
+> `brew install rust`（Homebrew）でも入りますが、公式ドキュメントでは `rustup` が推奨されています。ツールチェーンの更新や `rustfmt` / `clippy` / クロスコンパイル用ターゲット追加が `rustup` だけで完結するためです。
+
+---
+
+## 3. `Cargo.toml` を読む
 
 参照: [Cargo.toml (L1-L14)](../../Cargo.toml#L1-L14)
 
@@ -17,7 +92,7 @@
 
 ---
 
-## 2. モジュール宣言（`mod` と `use`）
+## 4. モジュール宣言（`mod` と `use`）
 
 参照: [src/main.rs (L1-L14)](../../src/main.rs#L1-L14)
 
@@ -32,7 +107,7 @@
 
 ---
 
-## 3. ファイルの責務分担
+## 5. ファイルの責務分担
 
 | ファイル | 役割 |
 | --- | --- |
