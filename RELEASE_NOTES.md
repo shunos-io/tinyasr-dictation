@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.52)
+
+### ドキュメント追加
+
+- [docs/rust-study/12-std-fmt.md](./docs/rust-study/12-std-fmt.md)：`use std::fmt;` の意味・書き方の慣例、`fmt::Display`（`{}` / `format!` / `.to_string()`）、`write!` での数値フォーマット、独自エラー型（`enum AppError` + `std::error::Error`）の 3 サンプルを追加（すべて `rustc --edition 2024` で警告ゼロ確認済み）。
+- [docs/rust-study/README.md](./docs/rust-study/README.md)・[scripts/prepare-pages.py](./scripts/prepare-pages.py) に追加。
+
+---
+
 ## 2027-01-01 (v0.1.51)
 
 ### ドキュメント追加

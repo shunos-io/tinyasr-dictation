@@ -44,6 +44,7 @@ MAIN_CHAPTERS = [
     ("09-ffi-and-unsafe.md", "FFI・unsafe と macOS API 連携"),
     ("10-exercises.md", "手を動かすリファクタリング・機能追加課題"),
     ("11-derive-and-debug.md", "derive(Debug) と定番 derive"),
+    ("12-std-fmt.md", "use std::fmt; の基本"),
 ]
 
 SNIPPET_PAGES = [
