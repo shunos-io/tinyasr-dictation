@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.7)
+
+### 追加
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)・[docs/rust-study/assets/code-embed.css](./docs/rust-study/assets/code-embed.css)・[docs/rust-study/assets/code-embed.js](./docs/rust-study/assets/code-embed.js)：GitHub Pages ビルド時に第1〜5章の全 `参照:` 行（19 箇所）の直下へ、実ソースから該当行を自動抽出した折りたたみ `<details>` コードブロック（シンタックスハイライト＋行番号ガター＋コピーボタン対応、ライト／ダークテーマ対応）を埋め込み表示するよう対応。
+- [.github/workflows/pages.yml](./.github/workflows/pages.yml)：`Cargo.toml` / `src/**` 変更時にも GitHub Pages を自動再ビルドするよう `paths:` を追加。
+
+---
+
 ## 2027-01-01 (v0.1.6)
 
 ### 追加

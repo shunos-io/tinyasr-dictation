@@ -41,6 +41,65 @@ CHAPTERS = [
 ]
 
 
+REF_LINE_RE = re.compile(
+    r"^参照:\s*\[([^\]]+)\]\(\.\./\.\./([^)#]+)#L(\d+)-L(\d+)\)\s*$"
+)
+LANG_BY_EXT = {
+    ".rs": "rust",
+    ".toml": "toml",
+    ".sh": "sh",
+    ".zsh": "sh",
+    ".py": "python",
+    ".js": "javascript",
+    ".css": "css",
+    ".html": "html",
+    ".yml": "yaml",
+    ".yaml": "yaml",
+    ".json": "json",
+    ".md": "markdown",
+}
+
+
+def embed_source_blocks(text: str) -> tuple[str, dict[str, str]]:
+    """Replace lines after 参照: with unique tokens and return collapsible source snippets."""
+    out_lines: list[str] = []
+    blocks: dict[str, str] = {}
+    for line in text.splitlines():
+        out_lines.append(line)
+        match = REF_LINE_RE.match(line.strip())
+        if not match:
+            continue
+        _label, rel_path, start_s, end_s = match.groups()
+        target = (ROOT / rel_path).resolve()
+        if not target.exists() or ROOT not in target.parents:
+            continue
+        all_lines = target.read_text(encoding="utf-8").splitlines()
+        start = int(start_s)
+        end = int(end_s)
+        if start < 1 or end > len(all_lines) or end < start:
+            continue
+        snippet = "\n".join(all_lines[start - 1 : end])
+        longest_fence = max((len(m.group(0)) for m in re.finditer(r"`+", snippet)), default=2)
+        fence = "`" * max(3, longest_fence + 1)
+        lang = LANG_BY_EXT.get(target.suffix.lower(), "")
+        token = f"<!-- SRC_EMBED_{len(blocks)} -->"
+        blocks[token] = "\n".join(
+            [
+                "",
+                f'<details class="src-embed" data-start-line="{start}" data-end-line="{end}">',
+                f'<summary>ソースコードを表示: <code>{rel_path}</code><span class="src-embed-range">L{start}-L{end}</span></summary>',
+                "",
+                f"{fence}{lang}",
+                snippet,
+                fence,
+                "",
+                "</details>",
+            ]
+        )
+        out_lines.append(token)
+    return "\n".join(out_lines) + ("\n" if text.endswith("\n") else ""), blocks
+
+
 def rewrite_links(text: str) -> str:
     # Convert GitHub-style alerts to readable mdBook blockquotes.
     for kind, label in ALERT_LABELS.items():
@@ -90,13 +149,18 @@ def main() -> None:
     BOOK_SRC.mkdir(parents=True, exist_ok=True)
 
     flow_demo_snippet = load_flow_demo_snippet()
+    total_embeds = 0
 
     for filename, _ in CHAPTERS:
         src = SRC_DIR / filename
         if not src.exists():
             raise FileNotFoundError(f"Missing chapter file: {src}")
         content = src.read_text(encoding="utf-8")
+        content, embed_blocks = embed_source_blocks(content)
+        total_embeds += len(embed_blocks)
         rendered = rewrite_links(content)
+        for token, block_md in embed_blocks.items():
+            rendered = rendered.replace(token, block_md)
         if filename == "README.md" and FLOW_DEMO_MARKER in rendered:
             rendered = rendered.replace(FLOW_DEMO_MARKER, flow_demo_snippet)
         (BOOK_SRC / filename).write_text(rendered, encoding="utf-8")
@@ -112,12 +176,12 @@ def main() -> None:
             html_txt = html_txt.replace('data-source-base="../../../"', f'data-source-base="{BLOB_BASE}"')
             html_txt = html_txt.replace('href="../../../', f'href="{BLOB_BASE}')
             standalone_html.write_text(html_txt, encoding="utf-8")
-        for css_name in ("flow-demo.css",):
+        for css_name in ("flow-demo.css", "code-embed.css"):
             css_src = ASSETS_DIR / css_name
             if css_src.exists():
                 shutil.copy2(css_src, OUT_DIR / css_name)
                 additional_css.append(css_name)
-        for js_name in ("flow-demo.js",):
+        for js_name in ("flow-demo.js", "code-embed.js"):
             js_src = ASSETS_DIR / js_name
             if js_src.exists():
                 shutil.copy2(js_src, OUT_DIR / js_name)
@@ -172,7 +236,7 @@ additional-css = [{css_toml}]
 additional-js = [{js_toml}]
 """
     (OUT_DIR / "book.toml").write_text(book_toml, encoding="utf-8")
-    print(f"[prepare-pages] generated mdBook source at {OUT_DIR} ({len(CHAPTERS)} pages)")
+    print(f"[prepare-pages] generated mdBook source at {OUT_DIR} ({len(CHAPTERS)} pages, {total_embeds} embedded snippets)")
 
 
 if __name__ == "__main__":
