@@ -4,6 +4,20 @@
 
 ---
 
+## 2027-01-01 (v0.1.38)
+
+### 整理・テスト追加
+
+- [src/audio.rs](./src/audio.rs)：`append_mono_f32` / `append_mono_i16` / `append_mono_u16` の 3 関数をジェネリクス＋クロージャ版 `append_mono<T: Copy>(..., to_f32: impl Fn(T) -> f32)` に統合。
+- [src/audio.rs](./src/audio.rs)：ステレオ `i16` / `f32` / `u16` のモノラル平均・クランプを検証する単体テスト `append_mono_averages_stereo_and_clamps` を追加。
+- [docs/rust-study/](./docs/rust-study/)：第 3 章・第 6 章（課題 1 完了反映）・`README.md`・`flow-demo.js`・`control-flow.md` の `src/audio.rs` 参照リンクを更新。
+
+### 未確認事項
+
+- `append_mono` 統合後の実機マイク録音・音声認識・`Cmd+V` 自動貼り付け・M1 2020 実機計測は **未確認**。
+
+---
+
 ## 2027-01-01 (v0.1.37)
 
 ### 整理・リファクタリング

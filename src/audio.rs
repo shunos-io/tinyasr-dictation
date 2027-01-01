@@ -121,7 +121,7 @@ fn open_capture_stream() -> Result<ActiveCapture, String> {
             let buf = Arc::clone(&samples);
             device.build_input_stream(
                 &config,
-                move |data: &[f32], _| append_mono_f32(&buf, data, channels),
+                move |data: &[f32], _| append_mono(&buf, data, channels, |s| s),
                 err_fn,
                 None,
             )
@@ -130,7 +130,7 @@ fn open_capture_stream() -> Result<ActiveCapture, String> {
             let buf = Arc::clone(&samples);
             device.build_input_stream(
                 &config,
-                move |data: &[i16], _| append_mono_i16(&buf, data, channels),
+                move |data: &[i16], _| append_mono(&buf, data, channels, |s| s as f32 / 32768.0),
                 err_fn,
                 None,
             )
@@ -139,7 +139,9 @@ fn open_capture_stream() -> Result<ActiveCapture, String> {
             let buf = Arc::clone(&samples);
             device.build_input_stream(
                 &config,
-                move |data: &[u16], _| append_mono_u16(&buf, data, channels),
+                move |data: &[u16], _| {
+                    append_mono(&buf, data, channels, |s| (s as f32 - 32768.0) / 32768.0)
+                },
                 err_fn,
                 None,
             )
@@ -159,35 +161,18 @@ fn open_capture_stream() -> Result<ActiveCapture, String> {
     })
 }
 
-fn append_mono_f32(buf: &Arc<Mutex<Vec<f32>>>, data: &[f32], channels: usize) {
+fn append_mono<T: Copy>(
+    buf: &Arc<Mutex<Vec<f32>>>,
+    data: &[T],
+    channels: usize,
+    to_f32: impl Fn(T) -> f32,
+) {
     let Ok(mut out) = buf.lock() else {
         return;
     };
     let inv = 1.0 / channels as f32;
     for frame in data.chunks_exact(channels) {
-        let sum: f32 = frame.iter().copied().sum();
-        out.push((sum * inv).clamp(-1.0, 1.0));
-    }
-}
-
-fn append_mono_i16(buf: &Arc<Mutex<Vec<f32>>>, data: &[i16], channels: usize) {
-    let Ok(mut out) = buf.lock() else {
-        return;
-    };
-    let inv = 1.0 / (channels as f32 * 32768.0);
-    for frame in data.chunks_exact(channels) {
-        let sum: f32 = frame.iter().map(|&s| s as f32).sum();
-        out.push((sum * inv).clamp(-1.0, 1.0));
-    }
-}
-
-fn append_mono_u16(buf: &Arc<Mutex<Vec<f32>>>, data: &[u16], channels: usize) {
-    let Ok(mut out) = buf.lock() else {
-        return;
-    };
-    let inv = 1.0 / (channels as f32 * 32768.0);
-    for frame in data.chunks_exact(channels) {
-        let sum: f32 = frame.iter().map(|&s| s as f32 - 32768.0).sum();
+        let sum: f32 = frame.iter().map(|&s| to_f32(s)).sum();
         out.push((sum * inv).clamp(-1.0, 1.0));
     }
 }
@@ -221,7 +206,9 @@ pub fn resample_linear(input: &[f32], src_rate: u32, dst_rate: u32) -> Vec<f32> 
 
 #[cfg(test)]
 mod tests {
-    use super::resample_linear;
+    use std::sync::{Arc, Mutex};
+
+    use super::{append_mono, resample_linear};
 
     #[test]
     fn resample_identity_and_downsample() {
@@ -231,5 +218,23 @@ mod tests {
         assert_eq!(dst.len(), 160);
         assert!((dst[0] - 0.0).abs() < 1e-6);
         assert!((dst[159] - src[477]).abs() < 0.01);
+    }
+
+    #[test]
+    fn append_mono_averages_stereo_and_clamps() {
+        let buf = Arc::new(Mutex::new(Vec::new()));
+        let stereo_i16 = [16_384i16, 0, -32_768, -32_768];
+        append_mono(&buf, &stereo_i16, 2, |s| s as f32 / 32768.0);
+        let stereo_f32 = [1.5f32, 1.5];
+        append_mono(&buf, &stereo_f32, 2, |s| s);
+        let stereo_u16 = [32_768u16, 49_152];
+        append_mono(&buf, &stereo_u16, 2, |s| (s as f32 - 32768.0) / 32768.0);
+
+        let out = buf.lock().unwrap();
+        assert_eq!(out.len(), 4);
+        assert!((out[0] - 0.25).abs() < 1e-6);
+        assert!((out[1] + 1.0).abs() < 1e-6);
+        assert!((out[2] - 1.0).abs() < 1e-6);
+        assert!((out[3] - 0.25).abs() < 1e-6);
     }
 }

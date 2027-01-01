@@ -32,7 +32,7 @@
       clip: 'クリップボード: "old text"',
       caption: '3. 英語発話: f32 / i16 / u16 の入力フレームをモノラル平均化し、共有バッファ Arc<Mutex<Vec<f32>>> へ蓄積します。',
       links: [
-        { label: 'src/audio.rs#L101-L193', key: 'audio-capture' }
+        { label: 'src/audio.rs#L101-L178', key: 'audio-capture' }
       ]
     },
     {
@@ -44,7 +44,7 @@
       links: [
         { label: 'src/audio.rs#L32-L40', key: 'audio-stop-api' },
         { label: 'src/audio.rs#L75-L91', key: 'audio-stop' },
-        { label: 'src/audio.rs#L196-L220', key: 'audio-resample' }
+        { label: 'src/audio.rs#L181-L205', key: 'audio-resample' }
       ]
     },
     {

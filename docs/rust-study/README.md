@@ -33,12 +33,12 @@ flowchart LR
 2. **`Fn` キーを押し続ける（録音開始）**
    - メインスレッドの listen-only `CGEventTap` が `keycode == 63`（`kVK_Function`）＋ `SecondaryFn` フラグ（他修飾キーなし）を検知し、`HotkeyEvent::FnDown` を認識ワーカーへ送る（[src/macos.rs#L103-L145](../../src/macos.rs#L103-L145)）。
    - 認識ワーカーが `recorder.start()` を呼び、録音専用スレッドへ `AudioCmd::Start` を送信（[src/audio.rs#L28-L30](../../src/audio.rs#L28-L30)）。
-   - 録音専用スレッドが `cpal` でマイクを開き、`f32` / `i16` / `u16` の入力をモノラル平均化して共有バッファ（`Arc<Mutex<Vec<f32>>>`）へ溜め込む（[src/audio.rs#L61-L74](../../src/audio.rs#L61-L74)、[src/audio.rs#L101-L193](../../src/audio.rs#L101-L193)）。この間だけマイクランプが点灯。
+   - 録音専用スレッドが `cpal` でマイクを開き、`f32` / `i16` / `u16` の入力をモノラル平均化して共有バッファ（`Arc<Mutex<Vec<f32>>>`）へ溜め込む（[src/audio.rs#L61-L74](../../src/audio.rs#L61-L74)、[src/audio.rs#L101-L178](../../src/audio.rs#L101-L178)）。この間だけマイクランプが点灯。
 
 3. **`Fn` キーを離す（録音停止・音声変換）**
    - `CGEventTap` が `HotkeyEvent::FnUp` を送信。
    - 認識ワーカーが `recorder.stop()` を呼び、`AudioCmd::Stop { reply }` でワンショット返信用チャネルを渡して待機する（[src/audio.rs#L32-L40](../../src/audio.rs#L32-L40)）。
-   - 録音専用スレッドが `cpal::Stream` を即 `drop()` してマイクを閉じ（ランプ消灯）、バッファを `std::mem::take` で取り出して線形リサンプリングで `16kHz` mono に変換して返す（[src/audio.rs#L75-L91](../../src/audio.rs#L75-L91)、[src/audio.rs#L196-L220](../../src/audio.rs#L196-L220)）。
+   - 録音専用スレッドが `cpal::Stream` を即 `drop()` してマイクを閉じ（ランプ消灯）、バッファを `std::mem::take` で取り出して線形リサンプリングで `16kHz` mono に変換して返す（[src/audio.rs#L75-L91](../../src/audio.rs#L75-L91)、[src/audio.rs#L181-L205](../../src/audio.rs#L181-L205)）。
    - 録音が `--min-ms`（既定 `250ms`）未満の短い誤タップなら認識せずスキップする（[src/main.rs#L395-L402](../../src/main.rs#L395-L402)）。
 
 4. **ローカル音声認識 & 自動貼り付け**

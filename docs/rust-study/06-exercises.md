@@ -4,10 +4,10 @@
 
 ---
 
-## 課題 1（初級）: `append_mono_*` の 3 関数を共通化する
+## 課題 1（初級・実装済み）: `append_mono_*` の 3 関数を共通化する
 
-- **対象**: [src/audio.rs (L162-L194)](../../src/audio.rs#L162-L194)
-- **現状**: `append_mono_f32` / `append_mono_i16` / `append_mono_u16` が変換式以外ほぼ重複している。
+- **対象**: [src/audio.rs (L164-L178)](../../src/audio.rs#L164-L178)
+- **実装済み（`v0.1.38`）**: `append_mono_f32` / `append_mono_i16` / `append_mono_u16` を 1 関数に統合済み。
 - **ゴール**:
   - ジェネリクス＋クロージャで 1 関数にまとめる：
 
@@ -20,7 +20,7 @@
     )
     ```
 
-  - [src/audio.rs#L222-L235](../../src/audio.rs#L222-L235) の `tests` モジュールに、ステレオ `i16` 入力をモノラル平均する単体テストを追加する。
+  - [src/audio.rs#L207-L240](../../src/audio.rs#L207-L240) の `tests` モジュールに、ステレオ入力をモノラル平均する単体テスト（`append_mono_averages_stereo_and_clamps`）を追加済み。
 - **学べる概念**: ジェネリクス、`impl Fn`、`Copy` トレイト境界、`#[cfg(test)]`。
 
 ---
