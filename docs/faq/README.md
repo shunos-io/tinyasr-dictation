@@ -22,6 +22,7 @@
 - [Q. `Fn` を押すと「文字起こしできませんでした。クリックして音声を再送信…」が出る。Gemini の機能？Off にしたい](./macos-and-troubleshooting.md#q-fn-を押すと文字起こしできませんでしたクリックして音声を再送信が出るgemini-の機能off-にしたい)
 - [Q. 入力が終わって `Fn` を離した際にカメラのマークが一瞬表示される。なぜ？](./macos-and-troubleshooting.md#q-入力が終わって-fn-を離した際にカメラのマークが一瞬表示されるなぜ)
 - [Q. カーソルがどこにもない時に認識テキストをクリップボードへコピーしたい](./macos-and-troubleshooting.md#q-カーソルがどこにもない時に認識テキストをクリップボードへコピーしたい)
+- [Q. どうやってしゃべった内容を直接 Gemini のウェブページに反映した？](./macos-and-troubleshooting.md#q-どうやってしゃべった内容を直接-gemini-のウェブページに反映した)
 - [Q. 出力ログが膨大にならないように対策したい](./macos-and-troubleshooting.md#q-出力ログが膨大にならないように対策したい)
 - [Q. `scripts/package-app.sh` の `codesign` コマンドの役割は何？](./macos-and-troubleshooting.md#q-scriptspackage-appsh-の-codesign-コマンドの役割は何)
 - [Q. メニューバーで言語を切り替えるとデーモンは再起動される？](./macos-and-troubleshooting.md#q-メニューバーで言語を切り替えるとデーモンは再起動される)

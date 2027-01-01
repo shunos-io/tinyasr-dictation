@@ -8,6 +8,7 @@
 - [Q. `Fn` を押すと「文字起こしできませんでした。クリックして音声を再送信…」が出る。Gemini の機能？Off にしたい](#q-fn-を押すと文字起こしできませんでしたクリックして音声を再送信が出るgemini-の機能off-にしたい)
 - [Q. 入力が終わって `Fn` を離した際にカメラのマークが一瞬表示される。なぜ？](#q-入力が終わって-fn-を離した際にカメラのマークが一瞬表示されるなぜ)
 - [Q. カーソルがどこにもない時に認識テキストをクリップボードへコピーしたい](#q-カーソルがどこにもない時に認識テキストをクリップボードへコピーしたい)
+- [Q. どうやってしゃべった内容を直接 Gemini のウェブページに反映した？](#q-どうやってしゃべった内容を直接-gemini-のウェブページに反映した)
 - [Q. 出力ログが膨大にならないように対策したい](#q-出力ログが膨大にならないように対策したい)
 - [Q. `scripts/package-app.sh` の `codesign` コマンドの役割は何？](#q-scriptspackage-appsh-の-codesign-コマンドの役割は何)
 - [Q. メニューバーで言語を切り替えるとデーモンは再起動される？](#q-メニューバーで言語を切り替えるとデーモンは再起動される)
@@ -89,6 +90,32 @@ defaults write com.apple.HIToolbox AppleFnUsageType -int 0
   - iTerm2：`AXRole = AXTextArea`、`AXValue` が編集可能
   - Finder（リネーム外）：`AXRole = AXGroup`、編集不可
   - Chrome / Obsidian 等（既定で AX ツリー無効）：`focused_err = -25212`（`kAXErrorNoValue`）かつ `AXEnhancedUserInterface` / `AXManualAccessibility` が `false` を返すため、`v0.1.40` では入力欄内（例：Gemini Web UI）でも「入力欄なし」と誤判定されていた。`v0.1.60` で **`false` の場合は `Unknown` とみなして `Cmd+V`＋復元へフォールバック** するよう修正済み（代わりに Chrome 等で本当に入力欄にカーソルがない時も `Cmd+V` が送られるトレードオフあり）。
+
+---
+
+## Q. どうやってしゃべった内容を直接 Gemini のウェブページに反映した？
+
+**結論**：Gemini の API や Chrome 拡張機能・Web ページの DOM 操作は一切使わず、**「ローカル音声認識 → クリップボードへ一時コピー → macOS の疑似 `Cmd+V` 送信 → 元のクリップボード復元」** という OS レベルの貼り付けで入力欄へ反映しています。
+
+### 処理の流れ（5 ステップ）
+
+1. **ローカル音声認識**：`Fn` キーを離したあと、録音した音声を `tinyasr` でテキスト化する（音声や認識結果の外部サーバー送信なし）。
+2. **フォーカス判定（`detect_text_input_focus()`）**：[src/macos.rs](../../src/macos.rs#L493-L537) が前面アプリの PID から `AXFocusedUIElement` を参照し、編集可能な入力欄があるか確認する。
+3. **Chrome 等の AX 無効アプリ対策（`v0.1.60`）**：Chrome（Gemini Web UI 等）や Obsidian は既定でアクセシビリティツリーを無効化しているため、入力欄内でも `focused_err = -25212`（`kAXErrorNoValue`）が返る。[src/macos.rs](../../src/macos.rs#L420-L439) の `ax_copy_bool_attr()` で `AXEnhancedUserInterface` / `AXManualAccessibility` を調べ、いずれかが `false` なら `classify_missing_focused_element()`（[src/macos.rs#L478-L491](../../src/macos.rs#L478-L491)）で `Unknown` を返して次の `Cmd+V` 貼り付けへ進む（`v0.1.40` ではここで誤って「入力欄なし」判定になり、貼り付けがスキップされていた）。
+4. **一時コピー＆疑似 `Cmd+V` 送信（`paste_text()` / `post_cmd_v()`）**：[src/macos.rs](../../src/macos.rs#L541-L560)・[L320-L343](../../src/macos.rs#L320-L343)
+   - `pbpaste`（`LC_CTYPE=UTF-8`）で元のクリップボード内容（プレーンテキスト）を退避
+   - `pbcopy`（`LC_CTYPE=UTF-8`）で認識結果を書き込み、`20 ms` 待機
+   - `CGEventCreateKeyboardEvent`（`V` キー＋`Command` フラグ）で `key_down` → `10 ms` → `key_up` を `CGEventPost(K_CG_HID_EVENT_TAP, ...)` へ送信
+5. **クリップボード復元**：既定 `250 ms`（`--restore-delay-ms`）待機後、退避しておいた元のテキストを `pbcopy` で書き戻す。
+
+### この方式の特徴と制約
+
+- **どのアプリでも共通で動く**：Gemini 専用ではなく、Chrome の他のサイト・VS Code・iTerm2・Obsidian など、カーソルのある入力欄へそのまま貼り付けられる。
+- **必要な権限**：macOS の「プライバシーとセキュリティ」→「アクセシビリティ」（`CGEventPost` の送信に必須）。
+- **注意点**：
+  - `pbpaste` / `pbcopy` を使っているため、貼り付け前に画像やリッチテキストがクリップボードに入っていた場合は復元されない。
+  - Chrome のように AX ツリーを既定で無効化しているアプリでは、本当に入力欄にカーソルがない時にも `Cmd+V` が送信されるトレードオフがある（詳細は [カーソルなし時のコピー FAQ](#q-カーソルがどこにもない時に認識テキストをクリップボードへコピーしたい)）。
+  - `v0.1.60` 修正後の実機 Gemini Web 入力欄での貼り付け動作は **未確認**。
 
 ---
 

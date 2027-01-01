@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.61)
+
+### ドキュメント追加
+
+- [docs/faq/macos-and-troubleshooting.md](./docs/faq/macos-and-troubleshooting.md)・[docs/faq/README.md](./docs/faq/README.md)：Gemini Web ページへの直接入力の仕組み（ローカル認識 → `pbpaste` 退避 → `pbcopy` → 疑似 `Cmd+V` 送信 → 復元、および `v0.1.60` の Chrome AX 無効時フォールバック）と特徴・制約を FAQ に追記。
+
+---
+
 ## 2027-01-01 (v0.1.60)
 
 ### バグ修正
