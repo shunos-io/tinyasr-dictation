@@ -42,6 +42,23 @@ jobs:
       - name: Build mdBook
         run: mdbook build .pages-build
 
+      - name: Cache-bust toc.js
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib
+          book = pathlib.Path(".pages-build/book")
+          toc = book / "toc.js"
+          if toc.exists():
+              h = hashlib.sha256(toc.read_bytes()).hexdigest()[:8]
+              for html in book.rglob("*.html"):
+                  txt = html.read_text(encoding="utf-8")
+                  if 'src="toc.js"' in txt or 'src="../toc.js"' in txt:
+                      txt = txt.replace('src="toc.js"', f'src="toc.js?v={h}"')
+                      txt = txt.replace('src="../toc.js"', f'src="../toc.js?v={h}"')
+                      html.write_text(txt, encoding="utf-8")
+              print(f"Cache-busted toc.js with ?v={h}")
+          PY
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

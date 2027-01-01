@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.28)
+
+### 修正
+
+- [.github/workflows/pages.yml](./.github/workflows/pages.yml)：mdBook が生成する `toc.js` の参照にも `?v=<SHA-256先頭8桁>` を自動付与し、GitHub Pages の `max-age=600` キャッシュで古いサイドバー目次が残る問題を解消。
+
+---
+
 ## 2027-01-01 (v0.1.27)
 
 ### 変更
