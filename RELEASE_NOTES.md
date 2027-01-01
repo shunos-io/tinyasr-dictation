@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.43)
+
+### ドキュメント追加
+
+- [docs/faq/models-and-benchmark.md](./docs/faq/models-and-benchmark.md)：`models/` 配下の各ファイル（`zh.tzf`・`ja.tzf`・`en-es-it-pt.tzf`・`silero_vad.onnx`・`tinypar.tpar`）の役割・サイズ・必須/任意区分・切替時の挙動を追記。
+
+---
+
 ## 2027-01-01 (v0.1.42)
 
 ### ドキュメント追加

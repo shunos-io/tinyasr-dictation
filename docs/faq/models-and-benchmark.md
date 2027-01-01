@@ -4,6 +4,23 @@
 
 ---
 
+## Q. `models/` 配下のそれぞれのファイルの役割は何？
+
+すべて Git 管理外（`.gitignore` 対象）で、[scripts/fetch-models.sh](../../scripts/fetch-models.sh) により Hugging Face（`TelegramMessenger/TinyASR`）から取得し、[scripts/package-app.sh](../../scripts/package-app.sh) が `.app` バンドル内の `Contents/Resources/models/` へ同梱します。
+
+| ファイル | サイズ（展開後） | 必須/任意 | 役割 |
+| :--- | :---: | :---: | :--- |
+| `zh.tzf` | `48 MB` | 既定モデル | 中国語（`zh-Hans` 簡体字 / `zh-Hant` 繁体字）の音声認識モデル本体（INT4 量子化 `.tzf`） |
+| `ja.tzf` | `41 MB` | 日本語利用時 | 日本語（`ja` / `ja-Hira` / `ja-Kana`）の音声認識モデル本体 |
+| `en-es-it-pt.tzf` | `35 MB` | 英語利用時 | 英語（`en`）・スペイン語（`es`）・イタリア語（`it`）・ポルトガル語（`pt`）の多言語パック（英語単体パックがないためこれを使用） |
+| `silero_vad.onnx` | `2.1 MB` | **必須** | **Silero VAD**（発話区間検出、MIT ライセンス）。無音や雑音を除き、声がある区間だけを認識へ渡す |
+| `tinypar.tpar` | `790 KB` | 任意 | **段落分割モデル（`tinypar`）**。300 文字超の長文を自動で段落分けする（`--no-para` で無効化可） |
+
+- 音声認識モデル（`.tzf`）は 1 言語パックあたり 1 ファイルをメモリに常駐ロードし、メニューバーで別モデルへ切り替えるときだけ差し替えます（`zh-Hans` ⇔ `zh-Hant` は同一ファイル内のため 0 ms 切替）。
+- 参考：自動言語判定用の `tinylid`（約 `4 MiB`・78 言語対応）も `vendor/tinyasr` に組み込まれていますが、本アプリは手動切替構成のため未配置です。
+
+---
+
 ## Q. `tinyasr` のベンチマーク表の見方が分からない
 
 公式ベンチマーク（`https://dkaraush.github.io/tinyasr/benchmark.html`）は以下のルールで読みます。
