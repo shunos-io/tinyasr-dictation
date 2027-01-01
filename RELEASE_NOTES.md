@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.19)
+
+### 追加
+
+- [docs/rust-study/03-audio-and-generics.md](./docs/rust-study/03-audio-and-generics.md)：Issue [#1](https://github.com/shunos-io/tinyasr-dictation/issues/1) の質問に対応し、`1. match によるサンプル形式の分岐` に `match` の最小サンプルコード（網羅性チェック・式として値を返す・`break` 不要・`src/audio.rs` との対応）を追加。
+
+---
+
 ## 2027-01-01 (v0.1.18)
 
 ### 修正

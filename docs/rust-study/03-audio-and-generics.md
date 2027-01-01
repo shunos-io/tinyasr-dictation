@@ -21,6 +21,40 @@
   - **`move` クロージャ**：`buf`（`Arc::clone` した参照カウント付きポインタ）の所有権をコールバック内へ移動させる。音声スレッドがコールバックを呼び続けるため、借用のままではライフタイムエラーになる。
 - `let stream = match ... { ... }.map_err(...)?;`（[src/audio.rs#L118-L148](../../src/audio.rs#L118-L148)）：`match` 式全体が `Result<Stream, _>` を返すため、そのまま `.map_err(...)` をチェーンできる。
 
+### `match` の簡単なサンプル
+
+他言語の `switch` に似ていますが、**① 全パターンの網羅チェック** と **② 式として値を返せる** 点が特徴です。
+
+```rust
+enum AudioKind {
+    F32,
+    I16,
+    Other,
+}
+
+fn describe(kind: AudioKind) -> &'static str {
+    // match は式なので、選ばれた枝の値がそのまま戻り値になる
+    match kind {
+        AudioKind::F32 => "32-bit float",
+        AudioKind::I16 => "16-bit signed int",
+        // `_` や `other` を書かないと、全バリアントを扱わない限りコンパイルエラー
+        other => {
+            let _ = other;
+            "unsupported"
+        }
+    }
+}
+
+fn main() {
+    let label = describe(AudioKind::F32);
+    println!("format = {label}"); // format = 32-bit float
+}
+```
+
+- **書き忘れ防止**：`AudioKind` に新しい値が増えて `match` の分岐を書き忘れると、実行前（コンパイル時）にエラーで気づけます。
+- **`break` 不要**：最初に一致した枝だけが実行されるため、他言語のような `break` の書き忘れ（フォールスルー）が起きません。
+- **`src/audio.rs` との対応**：`match sample_format` でも同じく、`F32` / `I16` / `U16` 以外の形式が来た場合に `other => return Err(...)` で安全にエラーへ落としています。
+
 ---
 
 ## 2. イテレータと `chunks_exact`
