@@ -4,6 +4,13 @@
 
 ---
 
+## 2027-01-01 (v0.1.8)
+
+### 変更
+- [docs/rust-study/01-overview-and-cargo.md](./docs/rust-study/01-overview-and-cargo.md)：「4. モジュール宣言（`mod` と `use`）」の箇条書きを、`3. Cargo.toml を読む` と同じ表形式（`コード` / `行` / `役割`、`L1` 等の短縮リンク表記）へ整理。
+
+---
+
 ## 2027-01-01 (v0.1.7)
 
 ### 追加

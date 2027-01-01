@@ -96,10 +96,12 @@ Apple Silicon / Intel どちらの Mac でも、公式推奨の **`rustup`** を
 
 参照: [src/main.rs (L1-L14)](../../src/main.rs#L1-L14)
 
-- `mod audio;`（[src/main.rs#L1](../../src/main.rs#L1)）→ 同じ `src/` 配下の `src/audio.rs` をコンパイル対象に取り込む。
-- `mod macos;`（[src/main.rs#L2](../../src/main.rs#L2)）→ 同じ `src/` 配下の `src/macos.rs` を取り込む。
-- `use crate::audio::AudioRecorder;`（[src/main.rs#L13](../../src/main.rs#L13)）→ `crate::` は「このプロジェクト（クレート）のルート」を意味する。
-- `use crate::macos::{...};`（[src/main.rs#L14](../../src/main.rs#L14)）→ `pub` を付けた関数・型だけ外部モジュールから呼べる（デフォルトは非公開）。
+| コード | 行 | 役割 |
+| --- | --- | --- |
+| `mod audio;` | [L1](../../src/main.rs#L1) | `src/audio.rs` をコンパイル対象に取り込む |
+| `mod macos;` | [L2](../../src/main.rs#L2) | `src/macos.rs` をコンパイル対象に取り込む |
+| `use crate::audio::AudioRecorder;` | [L13](../../src/main.rs#L13) | `crate::` はこのクレートのルートを指す |
+| `use crate::macos::{...};` | [L14](../../src/main.rs#L14) | `pub` を付けた要素だけ呼べる（既定は非公開） |
 
 ### 確認ポイント
 - [src/audio.rs#L17](../../src/audio.rs#L17) の `pub struct AudioRecorder` は公開、[src/audio.rs#L9](../../src/audio.rs#L9) の `enum AudioCmd` はモジュール内限定（非公開）。
