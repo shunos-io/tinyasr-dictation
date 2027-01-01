@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.13)
+
+### 追加
+
+- [docs/rust-study/01-overview-and-cargo.md](./docs/rust-study/01-overview-and-cargo.md)：「4. モジュール宣言（`mod` と `use`）」に、`クレート（crate）` の補足説明（バイナリ／ライブラリクレート・外部クレート・`crate::` の意味）を追加。
+
+---
+
 ## 2027-01-01 (v0.1.12)
 
 ### 追加

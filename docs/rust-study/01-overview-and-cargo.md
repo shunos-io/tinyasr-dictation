@@ -97,6 +97,9 @@ Apple Silicon / Intel どちらの Mac でも、公式推奨の **`rustup`** を
 - **`mod`** — 別の `.rs` ファイルをコンパイル対象に組み込む宣言（例：`mod audio;` → `src/audio.rs` を読み込む）。
 - **`use`** — 組み込み済みのモジュールや外部クレートの要素を、このファイル内で短い名前で呼べるようにする指定（Python/JS の `import` に近いが、ファイル読み込み自体は `mod` の役割）。
 
+> [!NOTE]
+> **クレート（crate）とは** — Rust におけるコンパイル・配布の最小単位（Python / JS のパッケージに近い概念）です。実行ファイルを作る**バイナリクレート**（この `tinyasr-dictation` 自身）と、他から利用する**ライブラリクレート**（`cpal`・`tinyasr` など）があります。公式レジストリ [crates.io](https://crates.io/) 等から取得するものが「外部クレート」で、`use crate::...` の `crate` は「今ビルドしているこのクレート自身」を指します。
+
 参照: [src/main.rs (L1-L14)](../../src/main.rs#L1-L14)
 
 | コード | 行 | 役割 |
