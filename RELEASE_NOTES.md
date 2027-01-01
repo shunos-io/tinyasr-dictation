@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.55)
+
+### ドキュメント追加
+
+- [docs/rust-study/14-worker-handle-pattern.md](./docs/rust-study/14-worker-handle-pattern.md)：`AudioRecorder { tx: Sender<AudioCmd> }` の仕組み（専用スレッド＋リモコン構造体パターン、ワンショット返信チャネル、`Drop`＋`JoinHandle` 自動終了）の 3 サンプルと [src/audio.rs](./src/audio.rs) 実例埋め込みを追加（全 3 サンプルを `rustc --edition 2024` で警告ゼロ確認済み）。
+- [docs/rust-study/README.md](./docs/rust-study/README.md)・[scripts/prepare-pages.py](./scripts/prepare-pages.py) に追加。
+
+---
+
 ## 2027-01-01 (v0.1.54)
 
 ### ドキュメント改善

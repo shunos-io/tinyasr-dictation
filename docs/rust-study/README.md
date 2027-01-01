@@ -71,6 +71,7 @@ flowchart LR
 - [ ] [`#[derive(Debug)]` と定番 `derive`](./11-derive-and-debug.md) — `{:?}` / `{:#?}` / `dbg!`、`Display` との違い、`Clone` / `Copy` / `PartialEq` / `Eq`
 - [ ] [`use std::fmt;`（表示フォーマットの基本）](./12-std-fmt.md) — `fmt::Display`、`write!`、数値ゼロ埋め・小数点、独自エラー型への実装
 - [ ] [`&'static str` と `'static` ライフタイム](./13-static-lifetime.md) — 文字列リテラル、`String` との使い分け、`const` プリセット配列、`+ 'static`
+- [ ] [`tx: Sender<AudioCmd>` リモコン構造体パターン](./14-worker-handle-pattern.md) — 専用スレッドへの命令送信、ワンショット返信チャネル、`Drop` での自動終了
 
 ---
 

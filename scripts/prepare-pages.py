@@ -46,6 +46,7 @@ MAIN_CHAPTERS = [
     ("11-derive-and-debug.md", "derive(Debug) と定番 derive"),
     ("12-std-fmt.md", "use std::fmt; の基本"),
     ("13-static-lifetime.md", "&'static str と 'static"),
+    ("14-worker-handle-pattern.md", "tx リモコン構造体パターン"),
 ]
 
 SNIPPET_PAGES = [
