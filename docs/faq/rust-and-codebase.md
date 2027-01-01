@@ -1,0 +1,59 @@
+# Rust・コードベース・公開運用 FAQ
+
+[FAQ 目次](./README.md) / [README.md](../../README.md)
+
+---
+
+## Q. ソースコードの中に無駄なコードはある？
+
+`src/` 配下 4 ファイル・`Cargo.toml` および `cargo clippy --no-deps --all-targets` で監査し、見つかった項目は `v0.1.37`・`v0.1.38` で整理済みです。
+
+### 整理済みの項目
+
+- **未使用コード削除（`v0.1.37`）**：[src/macos.rs](../../src/macos.rs) の `run_fn_key_listener()`（`#[allow(dead_code)]`）と `CFRunLoopRun()` FFI 宣言を削除し、コールバック渡しへ変更。
+- **中継スレッド廃止（`v0.1.37`）**：[src/main.rs](../../src/main.rs) の `hk_tx` / `hk_rx` 中継スレッド・チャネルを削除し、`install_fn_key_listener` から直接 `WorkerEvent::Hotkey` を送信。
+- **`clippy` 警告解消（`v0.1.37`）**：`type_complexity` 1 件（`SelectLangCallback`）・`collapsible_if` 4 件を解消し、`tinyasr-dictation` 側の警告ゼロ。
+- **軽微な整理（`v0.1.37`）**：言語切替完了時の UI 更新を `menubar::set_active_lang_and_state()` の 1 回へ集約、`idle_title` の文字列確保を待機時のみへ限定、`ensure_parent_dir()` 共通化、配列長 `4` のスライス / `Vec` 化。
+- **重複関数統合（`v0.1.38`）**：[src/audio.rs](../../src/audio.rs) の `append_mono_*` 3 関数をジェネリクス＋クロージャ版 `append_mono` に統合し、単体テストを追加。
+
+### 残すべきもの（誤削除注意）
+
+- `src/macos.rs` の `K_CG_EVENT_TAP_DISABLED_BY_TIMEOUT` / `K_CG_EVENT_TAP_DISABLED_BY_USER_INPUT` 再有効化処理と `keycode == 63`（`kVK_Function`）チェック（入力ロック・誤反応防止の必須ガード）。
+- `src/menubar.rs` の `msg_*` ラッパー関数群（すべて使用中）。
+- [vendor/tinyasr/src/model.rs](../../vendor/tinyasr/src/model.rs#L1361) の `code0` `dead_code` 警告（上流同梱クレートのため未変更）。
+
+---
+
+## Q. `src/audio.rs` の `append_mono_*` 共通化とはどういうこと？
+
+**結論**：`f32` / `i16` / `u16` の 3 形式でほぼ同じだった処理を、**ジェネリクス `<T: Copy>` ＋ クロージャ `impl Fn(T) -> f32`** を使って 1 関数にまとめるリファクタリングです（`v0.1.38` で実装済み：[src/audio.rs](../../src/audio.rs#L164-L178)）。
+
+- **同じ処理**：`buf.lock()` → `chunks_exact(channels)` でフレーム分割 → 合計・平均 → `.clamp(-1.0, 1.0)` → `out.push(...)`
+- **違う処理**：サンプル 1 個を `-1.0〜1.0` の `f32` に直す計算式だけ（`|s| s`、`s as f32 / 32768.0`、`(s as f32 - 32768.0) / 32768.0`）
+
+```rust
+fn append_mono<T: Copy>(
+    buf: &Arc<Mutex<Vec<f32>>>,
+    data: &[T],
+    channels: usize,
+    to_f32: impl Fn(T) -> f32,
+) {
+    let Ok(mut out) = buf.lock() else {
+        return;
+    };
+    let inv = 1.0 / channels as f32;
+    for frame in data.chunks_exact(channels) {
+        let sum: f32 = frame.iter().map(|&s| to_f32(s)).sum();
+        out.push((sum * inv).clamp(-1.0, 1.0));
+    }
+}
+```
+
+- **性能影響**：Rust はコンパイル時に型ごとの専用コードを生成する（単相化）ため、実行速度はほぼ変わらない。
+
+---
+
+## Q. GitHub Pages の更新手順や学習資料はどこにある？
+
+- **更新手順・運用メモ**：[README.md §6 GitHub Pages の更新手順](../../README.md#6-github-pages-の更新手順運用メモ)
+- **Rust 学習教材**：[docs/rust-study/README.md](../rust-study/README.md)（公開 URL: [https://shunos-io.github.io/tinyasr-dictation/](https://shunos-io.github.io/tinyasr-dictation/)）

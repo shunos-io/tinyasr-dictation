@@ -6,6 +6,7 @@ Apple Silicon Mac 向けの **純 Rust Push-to-Talk 音声入力デーモン** �
 - `tinyasr` クレート本体は [vendor/tinyasr/](./vendor/tinyasr/) に同梱済み（由来・ライセンスは [vendor/UPSTREAM.md](./vendor/UPSTREAM.md)）で、**他ディレクトリに依存しない独立構成** です。
 - モデルファイル（Git 管理外）は `models/` に配置します。未取得の場合は `./scripts/fetch-models.sh` で公式 Hugging Face（`TelegramMessenger/TinyASR`）から取得できます。
 - この実装を題材に Rust を少しずつ学ぶ教材は [docs/rust-study/README.md](./docs/rust-study/README.md) にまとめています（各章から該当ソース行へリンク済み）。
+- 開発・利用中に出た質問・調査結果・提案は [docs/faq/README.md](./docs/faq/README.md) にカテゴリ別でまとめています。
 - **GitHub Pages（Web 公開版）**: [https://shunos-io.github.io/tinyasr-dictation/](https://shunos-io.github.io/tinyasr-dictation/)（`main` ブランチへの Push で `docs/rust-study/` を自動ビルド・公開。Web 版ではソースリンクを GitHub の該当行 URL へ自動変換）
 
 ---

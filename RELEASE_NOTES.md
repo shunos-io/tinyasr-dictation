@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.41)
+
+### ドキュメント追加
+
+- [docs/faq/](./docs/faq/) を新規作成し、開発・利用中に出た質問・調査結果・提案を 3 カテゴリ（[models-and-benchmark.md](./docs/faq/models-and-benchmark.md)・[macos-and-troubleshooting.md](./docs/faq/macos-and-troubleshooting.md)・[rust-and-codebase.md](./docs/faq/rust-and-codebase.md)）と目次 [README.md](./docs/faq/README.md) に整理。
+- ルート [README.md](./README.md) に [docs/faq/README.md](./docs/faq/README.md) へのリンクを追加。
+
+---
+
 ## 2027-01-01 (v0.1.40)
 
 ### 追加
