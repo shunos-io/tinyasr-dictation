@@ -20,6 +20,10 @@ flowchart LR
 
 ### 起動から `Fn` 押下・貼り付けまでの流れ（日本語ガイド）
 
+<!-- FLOW_DEMO -->
+
+> 動作イメージを単独ページで開く場合は [assets/flow-demo.html](./assets/flow-demo.html) を参照してください。
+
 1. **バイナリを起動する（`./target/release/tinyasr-dictation`）**
    - CLI 引数を解析（[src/main.rs#L49-L130](../../src/main.rs#L49-L130)）し、`AXIsProcessTrusted()` でアクセシビリティ（macOS 27 では「デバイスの制御とデータへのアクセス」）権限を確認する（[src/main.rs#L174-L179](../../src/main.rs#L174-L179)、[src/macos.rs#L99-L101](../../src/macos.rs#L99-L101)）。
    - `models/` から `zh.tzf`・`silero_vad.onnx`（存在すれば `tinypar.tpar` も）をメモリへ常駐ロードし、`--lang` がモデルに含まれるか起動時に検証する（[src/main.rs#L182-L196](../../src/main.rs#L182-L196)）。

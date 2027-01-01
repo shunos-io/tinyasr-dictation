@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tinyasr-dictation 動作イメージ（起動〜Fn押下〜貼付）</title>
+  <link rel="stylesheet" href="./flow-demo.css">
+  <script src="./flow-demo.js" defer></script>
+</head>
+<body class="fd-standalone">
+<!-- FLOW_DEMO_START -->
+<section class="fd-demo" data-flow-demo data-step="1" data-playing="false" data-source-base="../../../" aria-label="起動から Fn 押下・英語認識・自動貼り付けまでの動作シミュレーション">
+<div class="fd-header"><h3 class="fd-title">動作イメージ（起動 → Fn 押下 → 英語発話 → 貼り付け）</h3><span class="fd-badge">シミュレーション</span></div>
+<p class="fd-disclaimer">※ 英語モデル（<code>--model models/en.tzf</code>）利用時の動作イメージです。既定の <code>models/</code> は中国語モデル（<code>zh.tzf</code>）のみで、実機 <code>Fn</code> 入力・自動貼り付け・推論時間は未確認です。</p>
+<div class="fd-toolbar">
+<div class="fd-controls"><button type="button" class="fd-btn" data-fd-prev>前へ</button><button type="button" class="fd-btn fd-btn-primary" data-fd-toggle>再生</button><button type="button" class="fd-btn" data-fd-next>次へ</button></div>
+<div class="fd-steps" role="group" aria-label="ステップ選択"><button type="button" class="fd-step-btn" data-fd-go="1" aria-current="step">1. 起動</button><button type="button" class="fd-step-btn" data-fd-go="2">2. Fn 押下</button><button type="button" class="fd-step-btn" data-fd-go="3">3. 英語発話</button><button type="button" class="fd-step-btn" data-fd-go="4">4. Fn 離す</button><button type="button" class="fd-step-btn" data-fd-go="5">5. 認識・貼付</button><button type="button" class="fd-step-btn" data-fd-go="6">6. 終了</button></div>
+</div>
+<div class="fd-stage">
+<div class="fd-window fd-window-terminal">
+<div class="fd-titlebar"><span class="fd-dots" aria-hidden="true"><span class="fd-dot fd-dot-r"></span><span class="fd-dot fd-dot-y"></span><span class="fd-dot fd-dot-g"></span></span><span>zsh — tinyasr-dictation</span></div>
+<div class="fd-term-body">
+<p class="fd-log fd-log-cmd" data-min-step="1" data-visible="true">$ ./target/release/tinyasr-dictation --model models/en.tzf --lang en</p>
+<p class="fd-log fd-log-ready" data-min-step="1" data-visible="true">[ready] model=models/en.tzf | selected=en | paste=true</p>
+<p class="fd-log fd-log-ready" data-min-step="1" data-visible="true">[ready] Hold Fn to record, release to transcribe.</p>
+<p class="fd-log fd-log-rec" data-min-step="2" data-visible="false">[rec] start (Fn down)</p>
+<p class="fd-log fd-log-info" data-min-step="3" data-visible="false">  (internal: capturing mono f32 into Arc&lt;Mutex&lt;Vec&lt;f32&gt;&gt;&gt;)</p>
+<p class="fd-log fd-log-info" data-min-step="4" data-visible="false">  (internal: stream dropped -&gt; resample_linear to 16kHz)</p>
+<p class="fd-log fd-log-asr" data-min-step="5" data-visible="false" lang="en">[asr] (sample) Hello, this is a local voice dictation demo.</p>
+<p class="fd-log fd-log-exit" data-min-step="6" data-visible="false">^C (process exited)</p>
+</div>
+</div>
+<div class="fd-right-col">
+<div class="fd-window">
+<div class="fd-titlebar"><span>キーボード・マイク状態</span></div>
+<div class="fd-hw-body">
+<div class="fd-keycap"><span class="fd-keycap-icon" aria-hidden="true">🌐</span><span class="fd-keycap-label">Fn</span><span class="fd-keycap-state" data-fd-key-state>待機</span></div>
+<div class="fd-mic-panel">
+<div class="fd-mic-status"><span class="fd-mic-dot" aria-hidden="true"></span><span data-fd-mic>○ マイク待機（消灯）</span></div>
+<div class="fd-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<p class="fd-bubble" lang="en">"Hello, this is a local voice dictation demo."</p>
+</div>
+</div>
+</div>
+<div class="fd-window">
+<div class="fd-titlebar"><span>notes.md（フォーカス中）</span><span class="fd-editor-meta"><span class="fd-clip-pill" data-fd-clip>クリップボード: "old text"</span></span></div>
+<div class="fd-editor-body"><span class="fd-editor-label">カーソル位置</span><span class="fd-editor-text" lang="en">Hello, this is a local voice dictation demo.</span><span class="fd-cursor" aria-hidden="true"></span><div><span class="fd-paste-toast">✓ Cmd+V 貼り付け → 元のクリップボード復元</span></div></div>
+</div>
+</div>
+</div>
+<div class="fd-caption">
+<p class="fd-caption-text" data-fd-caption>1. 起動: 引数解析・アクセシビリティ権限確認・モデル常駐ロード後、CGEventTap の待機ループへ入ります。マイクはまだ開いていません。</p>
+<span class="fd-caption-links" data-fd-links><a href="../../../src/main.rs#L49-L130">src/main.rs#L49-L130</a><a href="../../../src/main.rs#L174-L196">src/main.rs#L174-L196</a><a href="../../../src/main.rs#L213-L280">src/main.rs#L213-L280</a></span>
+</div>
+</section>
+<!-- FLOW_DEMO_END -->
+</body>
+</html>

@@ -14,11 +14,13 @@ import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "docs" / "rust-study"
+ASSETS_DIR = SRC_DIR / "assets"
 OUT_DIR = Path(os.environ.get("MDBOOK_OUT_DIR", ROOT / ".pages-build"))
 BOOK_SRC = OUT_DIR / "src"
 REPO = os.environ.get("GITHUB_REPOSITORY", "shunos-io/tinyasr-dictation")
 BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
 BLOB_BASE = f"https://github.com/{REPO}/blob/{BRANCH}/"
+FLOW_DEMO_MARKER = "<!-- FLOW_DEMO -->"
 
 ALERT_LABELS = {
     "TIP": "**ヒント**",
@@ -62,17 +64,64 @@ def rewrite_links(text: str) -> str:
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl, text)
 
 
+def load_flow_demo_snippet() -> str:
+    demo_html = ASSETS_DIR / "flow-demo.html"
+    if not demo_html.exists():
+        return ""
+    raw = demo_html.read_text(encoding="utf-8")
+    match = re.search(
+        r"<!-- FLOW_DEMO_START -->\s*(.*?)\s*<!-- FLOW_DEMO_END -->",
+        raw,
+        flags=re.DOTALL,
+    )
+    if not match:
+        raise ValueError(f"Missing FLOW_DEMO markers in {demo_html}")
+    snippet = match.group(1)
+    snippet = snippet.replace('data-source-base="../../../"', f'data-source-base="{BLOB_BASE}"')
+    snippet = snippet.replace('href="../../../', f'href="{BLOB_BASE}')
+    # Keep zero blank lines inside raw HTML so CommonMark/mdBook parses it as one HTML block.
+    lines = [line.strip() for line in snippet.splitlines() if line.strip()]
+    return "\n".join(lines)
+
+
 def main() -> None:
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
     BOOK_SRC.mkdir(parents=True, exist_ok=True)
+
+    flow_demo_snippet = load_flow_demo_snippet()
 
     for filename, _ in CHAPTERS:
         src = SRC_DIR / filename
         if not src.exists():
             raise FileNotFoundError(f"Missing chapter file: {src}")
         content = src.read_text(encoding="utf-8")
-        (BOOK_SRC / filename).write_text(rewrite_links(content), encoding="utf-8")
+        rendered = rewrite_links(content)
+        if filename == "README.md" and FLOW_DEMO_MARKER in rendered:
+            rendered = rendered.replace(FLOW_DEMO_MARKER, flow_demo_snippet)
+        (BOOK_SRC / filename).write_text(rendered, encoding="utf-8")
+
+    additional_css = []
+    additional_js = ["mermaid-init.js"]
+    if ASSETS_DIR.exists():
+        assets_out = BOOK_SRC / "assets"
+        shutil.copytree(ASSETS_DIR, assets_out, dirs_exist_ok=True)
+        standalone_html = assets_out / "flow-demo.html"
+        if standalone_html.exists():
+            html_txt = standalone_html.read_text(encoding="utf-8")
+            html_txt = html_txt.replace('data-source-base="../../../"', f'data-source-base="{BLOB_BASE}"')
+            html_txt = html_txt.replace('href="../../../', f'href="{BLOB_BASE}')
+            standalone_html.write_text(html_txt, encoding="utf-8")
+        for css_name in ("flow-demo.css",):
+            css_src = ASSETS_DIR / css_name
+            if css_src.exists():
+                shutil.copy2(css_src, OUT_DIR / css_name)
+                additional_css.append(css_name)
+        for js_name in ("flow-demo.js",):
+            js_src = ASSETS_DIR / js_name
+            if js_src.exists():
+                shutil.copy2(js_src, OUT_DIR / js_name)
+                additional_js.append(js_name)
 
     summary_lines = [
         "# Summary",
@@ -109,6 +158,8 @@ def main() -> None:
 """.strip() + "\n"
     (OUT_DIR / "mermaid-init.js").write_text(mermaid_js, encoding="utf-8")
 
+    css_toml = ", ".join(f'"{name}"' for name in additional_css)
+    js_toml = ", ".join(f'"{name}"' for name in additional_js)
     book_toml = f"""[book]
 title = "tinyasr-dictation で学ぶ Rust 入門"
 language = "ja"
@@ -117,7 +168,8 @@ src = "src"
 [output.html]
 git-repository-url = "https://github.com/{REPO}"
 edit-url-template = "https://github.com/{REPO}/edit/{BRANCH}/docs/rust-study/{{path}}"
-additional-js = ["mermaid-init.js"]
+additional-css = [{css_toml}]
+additional-js = [{js_toml}]
 """
     (OUT_DIR / "book.toml").write_text(book_toml, encoding="utf-8")
     print(f"[prepare-pages] generated mdBook source at {OUT_DIR} ({len(CHAPTERS)} pages)")

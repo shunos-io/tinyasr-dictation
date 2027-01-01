@@ -4,6 +4,17 @@
 
 ---
 
+## 2027-01-01 (v0.1.4)
+
+### 追加
+- [docs/rust-study/assets/flow-demo.html](./docs/rust-study/assets/flow-demo.html)・`flow-demo.css`・`flow-demo.js`：バイナリ起動 → `Fn` 押下 → 英語発話 → 解放・リサンプリング → 認識・`Cmd+V` 自動貼り付け・クリップボード復元 → 終了の 6 ステップを再生/一時停止・ステップ送りできるインタラクティブ動作シミュレーション（ライト/ダークテーマ対応、`prefers-reduced-motion` 対応）を追加。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`docs/rust-study/assets/` のコピーと、`README.md` の `<!-- FLOW_DEMO -->` への埋め込み注入（ソースリンクの GitHub URL 自動変換、`additional-css`/`additional-js` 登録）を追加。
+
+### 備考
+- デモ内の英語発話・`[asr] (sample)` 表示は **動作イメージ（シミュレーション）** です。既定の `models/` は `zh.tzf` のみで、実機での `Fn` キー入力・`Cmd+V` 自動貼り付け・推論時間は引き続き **未確認** です。
+
+---
+
 ## 2027-01-01 (v0.1.3)
 
 ### 変更
