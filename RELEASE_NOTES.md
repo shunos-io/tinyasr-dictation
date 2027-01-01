@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.59)
+
+### ドキュメント追加
+
+- [docs/faq/rust-and-codebase.md](./docs/faq/rust-and-codebase.md)：`vendor/` Q&A に `dkaraush/tinyasr` が必要な理由（音声認識コア提供、純 Rust・依存ゼロで単一バイナリ化、完全ローカル・多言語、`Apache-2.0`）を追記。
+
+---
+
 ## 2027-01-01 (v0.1.58)
 
 ### ドキュメント追加

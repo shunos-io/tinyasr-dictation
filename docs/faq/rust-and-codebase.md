@@ -90,6 +90,15 @@ fn append_mono<T: Copy>(
 - **メリット**：他ディレクトリやネットワーク上の特定コミット変更に影響されず、このリポジトリ単体で常に同じバージョンを再現ビルドできる。
 - **注意点**：上流の同梱コードであるため、基本的に直接書き換えず（`vendor/tinyasr/src/model.rs` の `code0` 警告なども未変更）、更新したいときは上流リポジトリの新しいコミットへ入れ替えて [vendor/UPSTREAM.md](../../vendor/UPSTREAM.md) を更新する。
 
+### なぜ `dkaraush/tinyasr` が必要なのか
+
+`tinyasr-dictation` 自身は **macOS 側の操作・配線役**（`Fn` キー監視・マイク録音・メニューバー・フォーカス判定・`Cmd+V` 自動貼り付け）だけを担当しており、**音声を文字に変換する頭脳（推論エンジン）** として `dkaraush/tinyasr` が不可欠です（`src/main.rs` から `Models`・`Transcription`・`Word`・`SAMPLE_RATE` 等を直接利用）。
+
+1. **音声認識コアを丸ごと提供**：INT4 量子化 `.tzf` モデルの推論・`silero_vad.onnx` による発話区間検出・`tinypar.tpar` の段落分割・ビームサーチ／語彙バイアス（`--context`）をすべて内包している。
+2. **純 Rust・依存ゼロで単一バイナリ化できる**：`ONNX Runtime` や `Python`・別プロセスを常駐させる必要がなく、そのままアプリ本体に静的リンクして軽量・高速に動かせる。
+3. **完全ローカル・多言語対応**：音声を外部クラウドへ送らず、日本語・英語・中国語などをオフラインで高速認識できる。
+4. **`Apache-2.0` ライセンスで同梱しやすい**：公式モデル配布元（`TelegramMessenger/TinyASR`）の `.tzf` 形式をそのまま扱える。
+
 ---
 
 ## Q. GitHub Pages の更新手順や学習資料はどこにある？
