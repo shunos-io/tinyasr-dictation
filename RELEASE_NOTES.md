@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.18)
+
+### 修正
+
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`additional-css` / `additional-js` の出力ファイル名に内容ハッシュ（SHA-256 先頭 8 桁）を付与し、GitHub Pages の `max-age=600` キャッシュで古い CSS/JS が残る問題を解消。
+- [docs/rust-study/assets/inline-questions.css](./docs/rust-study/assets/inline-questions.css)：mdBook 基準（`1rem = 10px`）に合わせて `.iq-panel` を `1.5rem`、`.iq-add-btn` を `1.8rem`（`32×32px`・バッジ時 `1.28rem`）で統一し、`h2` / `h3` / `p` / `li` どこに置いても同じサイズで読みやすく表示されるよう調整。
+
+---
+
 ## 2027-01-01 (v0.1.17)
 
 ### 修正

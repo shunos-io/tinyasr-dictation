@@ -8,6 +8,7 @@
 """
 
 from pathlib import Path
+import hashlib
 import os
 import re
 import shutil
@@ -179,13 +180,19 @@ def main() -> None:
         for css_name in ("custom.css", "flow-demo.css", "code-embed.css", "inline-questions.css"):
             css_src = ASSETS_DIR / css_name
             if css_src.exists():
-                shutil.copy2(css_src, OUT_DIR / css_name)
-                additional_css.append(css_name)
+                data = css_src.read_bytes()
+                digest = hashlib.sha256(data).hexdigest()[:8]
+                hashed_name = f"{css_src.stem}.{digest}{css_src.suffix}"
+                (OUT_DIR / hashed_name).write_bytes(data)
+                additional_css.append(hashed_name)
         for js_name in ("flow-demo.js", "code-embed.js", "comments.js", "inline-questions.js"):
             js_src = ASSETS_DIR / js_name
             if js_src.exists():
-                shutil.copy2(js_src, OUT_DIR / js_name)
-                additional_js.append(js_name)
+                data = js_src.read_bytes()
+                digest = hashlib.sha256(data).hexdigest()[:8]
+                hashed_name = f"{js_src.stem}.{digest}{js_src.suffix}"
+                (OUT_DIR / hashed_name).write_bytes(data)
+                additional_js.append(hashed_name)
 
     summary_lines = [
         "# Summary",
