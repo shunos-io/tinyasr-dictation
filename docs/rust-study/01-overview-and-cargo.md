@@ -107,6 +107,7 @@ Apple Silicon / Intel どちらの Mac でも、公式推奨の **`rustup`** を
 | `use crate::macos::{...};` | [L14](../../src/main.rs#L14) | `pub` を付けた要素だけ呼べる（既定は非公開） |
 
 ### 確認ポイント
+
 - [src/audio.rs#L17](../../src/audio.rs#L17) の `pub struct AudioRecorder` は公開、[src/audio.rs#L9](../../src/audio.rs#L9) の `enum AudioCmd` はモジュール内限定（非公開）。
 - 公開範囲を最小限にすることで、`main.rs` 側からは「`start()` と `stop()` だけ呼べればよい」という安全な境界が作れている。
 

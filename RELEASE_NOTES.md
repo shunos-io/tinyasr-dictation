@@ -4,9 +4,23 @@
 
 ---
 
+## 2027-01-01 (v0.1.11)
+
+### 追加
+
+- [.markdownlint.json](./.markdownlint.json)：VS Code / `markdownlint-cli2` 共通設定を追加（`MD013` 無効、`MD024` は `siblings_only: true`、`MD033` 無効、`MD022` / `MD032` 等の空行・構文ルールは維持）。
+- [AGENTS.md](./AGENTS.md)：Markdown 編集後に `npx -y markdownlint-cli2 "*.md" "docs/**/*.md"` を通すルールを追加。
+
+### 修正
+
+- `RELEASE_NOTES.md`・`docs/rust-study/01-overview-and-cargo.md`・`docs/rust-study/06-exercises.md` の `markdownlint` 指摘（32 件：`MD022` / `MD031` / `MD032`）を解消。
+
+---
+
 ## 2027-01-01 (v0.1.10)
 
 ### 追加
+
 - [README.md](./README.md)：「5. GitHub Pages の更新手順（運用メモ）」を追加（自動更新対象パス・関連ファイル役割・確認コマンド・新章追加時の手順）。
 
 ---
@@ -14,6 +28,7 @@
 ## 2027-01-01 (v0.1.9)
 
 ### 追加
+
 - [docs/rust-study/01-overview-and-cargo.md](./docs/rust-study/01-overview-and-cargo.md)：「4. モジュール宣言（`mod` と `use`）」に、`mod`（ファイル組み込み）と `use`（短い名前での参照）の簡単な説明を追加。
 
 ---
@@ -21,6 +36,7 @@
 ## 2027-01-01 (v0.1.8)
 
 ### 変更
+
 - [docs/rust-study/01-overview-and-cargo.md](./docs/rust-study/01-overview-and-cargo.md)：「4. モジュール宣言（`mod` と `use`）」の箇条書きを、`3. Cargo.toml を読む` と同じ表形式（`コード` / `行` / `役割`、`L1` 等の短縮リンク表記）へ整理。
 
 ---
@@ -28,6 +44,7 @@
 ## 2027-01-01 (v0.1.7)
 
 ### 追加
+
 - [scripts/prepare-pages.py](./scripts/prepare-pages.py)・[docs/rust-study/assets/code-embed.css](./docs/rust-study/assets/code-embed.css)・[docs/rust-study/assets/code-embed.js](./docs/rust-study/assets/code-embed.js)：GitHub Pages ビルド時に第1〜5章の全 `参照:` 行（19 箇所）の直下へ、実ソースから該当行を自動抽出した折りたたみ `<details>` コードブロック（シンタックスハイライト＋行番号ガター＋コピーボタン対応、ライト／ダークテーマ対応）を埋め込み表示するよう対応。
 - [.github/workflows/pages.yml](./.github/workflows/pages.yml)：`Cargo.toml` / `src/**` 変更時にも GitHub Pages を自動再ビルドするよう `paths:` を追加。
 
@@ -36,6 +53,7 @@
 ## 2027-01-01 (v0.1.6)
 
 ### 追加
+
 - [docs/rust-study/01-overview-and-cargo.md](./docs/rust-study/01-overview-and-cargo.md)：Rust（`rustc` / `rustup`）と `cargo` の関係（Mermaid 図・他言語対応表・主要サブコマンド）および Mac への導入手順（`xcode-select`・`rustup`・動作確認・`edition = "2024"` の要件）を追加し、見出し番号を整理。
 
 ---
@@ -43,6 +61,7 @@
 ## 2027-01-01 (v0.1.5)
 
 ### 変更
+
 - [docs/rust-study/assets/flow-demo.html](./docs/rust-study/assets/flow-demo.html)：シミュレーション注記文言を「※ 英語モデル（`--model models/en.tzf`）利用時の動作イメージです。」のみに簡略化。
 
 ---
@@ -50,10 +69,12 @@
 ## 2027-01-01 (v0.1.4)
 
 ### 追加
+
 - [docs/rust-study/assets/flow-demo.html](./docs/rust-study/assets/flow-demo.html)・`flow-demo.css`・`flow-demo.js`：バイナリ起動 → `Fn` 押下 → 英語発話 → 解放・リサンプリング → 認識・`Cmd+V` 自動貼り付け・クリップボード復元 → 終了の 6 ステップを再生/一時停止・ステップ送りできるインタラクティブ動作シミュレーション（ライト/ダークテーマ対応、`prefers-reduced-motion` 対応）を追加。
 - [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`docs/rust-study/assets/` のコピーと、`README.md` の `<!-- FLOW_DEMO -->` への埋め込み注入（ソースリンクの GitHub URL 自動変換、`additional-css`/`additional-js` 登録）を追加。
 
 ### 備考
+
 - デモ内の英語発話・`[asr] (sample)` 表示は **動作イメージ（シミュレーション）** です。既定の `models/` は `zh.tzf` のみで、実機での `Fn` キー入力・`Cmd+V` 自動貼り付け・推論時間は引き続き **未確認** です。
 
 ---
@@ -61,6 +82,7 @@
 ## 2027-01-01 (v0.1.3)
 
 ### 変更
+
 - [docs/rust-study/README.md](./docs/rust-study/README.md)：「全体データフロー」に、バイナリ起動から `Fn` キー押下・録音・停止・認識・`Cmd+V` 自動貼り付け・終了までの日本語ステップ解説（ソース該当行リンク付き）を追加。
 
 ---
@@ -68,6 +90,7 @@
 ## 2027-01-01 (v0.1.2)
 
 ### 追加（GitHub 公開 & GitHub Pages 自動配信）
+
 - [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`docs/rust-study/` を `mdBook` 形式へ変換し、相対ソースリンク（`../../src/...#L..`）を GitHub の該当行 URL（`shunos-io/tinyasr-dictation/blob/main/...`）へ自動変換、GitHub Alerts と Mermaid 図にも対応。
 - [.github/workflows/pages.yml](./.github/workflows/pages.yml)：`main` への Push 時に `docs/rust-study/` を `mdBook` でビルドし GitHub Pages へ自動デプロイするワークフローを追加。
 - [.gitignore](./.gitignore)：ビルド用一時ディレクトリ `/.pages-build/` を除外対象に追加。
@@ -78,6 +101,7 @@
 ## 2027-01-01 (v0.1.1)
 
 ### 変更（`tinyasr-eval` からの独立化）
+
 - [Cargo.toml](./Cargo.toml)：`tinyasr` の参照先を `../tinyasr-eval/vendor/tinyasr` から同梱の `vendor/tinyasr` へ変更。
 - `vendor/tinyasr/`：公式 `dkaraush/tinyasr`（コミット `388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454`、Apache-2.0、`.git/` 除外）をリポジトリ内に同梱し、[vendor/UPSTREAM.md](./vendor/UPSTREAM.md) を追加。
 - [src/main.rs](./src/main.rs)：`default_asset_path()` から `../tinyasr-eval/models` 参照を削除し、`models/`（＋環境変数 `TINYASR_MODELS_DIR`）のみを参照するよう変更。
@@ -90,6 +114,7 @@
 ## 2027-01-01 (v0.1.0)
 
 ### 追加
+
 - [docs/rust-study/](./docs/rust-study/README.md)：`tinyasr-dictation` の実装を題材にした章別 Rust 学習ドキュメント（第1章〜第6章・全ソース行リンク付き）を新規追加。
 - **Phase 1 MVP 初回実装**
   - [Cargo.toml](./Cargo.toml)：`tinyasr`（`../tinyasr-eval/vendor/tinyasr` 参照）と `cpal = "0.15"` のみの最小構成。
@@ -105,8 +130,10 @@
   - [AGENTS.md](./AGENTS.md) / [README.md](./README.md) を整備。
 
 ### 変更
+
 - [README.md](./README.md)：「2. 初回設定（macOS）」に、アクセシビリティ／マイク設定画面を一発で開く `open "x-apple.systempreferences:..."` コマンド、`open -R` でのバイナリ表示、左メニュー直下の「アクセシビリティ」との取り違え注意、権限の用途・確認手順・ターミナル起動時の補足を追記。
 
 ### 既知の制限・未確認事項
+
 - クリップボード退避・復元はプレーンテキスト（`pbpaste` / `pbcopy`）のみ対応（画像等の非テキスト内容は保持されません）。
 - 実機でのアクセシビリティ / マイク権限付与後の `Fn` キー長押し録音・`Cmd+V` 自動貼り付け・M1 MacBook Pro（2020）実測性能は未確認。

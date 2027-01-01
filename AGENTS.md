@@ -36,6 +36,13 @@ cd /path/to/tinyasr-dictation
 cargo test && ./scripts/rebuild.sh
 ```
 
+Markdown ファイル（`*.md` / `docs/**/*.md`、`vendor/` は除外）を作成・編集した後は、[.markdownlint.json](./.markdownlint.json) のルールに沿って lint チェックを通すこと（見出し・リスト前後の空行など自動修正できる項目は `--fix` 可）。
+
+```zsh
+cd /path/to/tinyasr-dictation
+npx -y markdownlint-cli2 "*.md" "docs/**/*.md"
+```
+
 ---
 
 ## 4. 安全性・設計ガイドライン

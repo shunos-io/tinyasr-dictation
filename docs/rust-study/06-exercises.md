@@ -10,6 +10,7 @@
 - **現状**: `append_mono_f32` / `append_mono_i16` / `append_mono_u16` が変換式以外ほぼ重複している。
 - **ゴール**:
   - ジェネリクス＋クロージャで 1 関数にまとめる：
+
     ```rust
     fn append_mono<T: Copy>(
         buf: &Arc<Mutex<Vec<f32>>>,
@@ -18,6 +19,7 @@
         to_f32: impl Fn(T) -> f32,
     )
     ```
+
   - [src/audio.rs#L222-L235](../../src/audio.rs#L222-L235) の `tests` モジュールに、ステレオ `i16` 入力をモノラル平均する単体テストを追加する。
 - **学べる概念**: ジェネリクス、`impl Fn`、`Copy` トレイト境界、`#[cfg(test)]`。
 
