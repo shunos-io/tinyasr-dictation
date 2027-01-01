@@ -105,3 +105,26 @@ cd /path/to/tinyasr-dictation
 - **クリップボード退避・復元はプレーンテキストのみ**：`pbpaste` / `pbcopy` を使用しているため、貼り付け前に画像やリッチテキストがクリップボードに入っていた場合は復元されません（`--no-paste` 時は未変更）。Phase 2 で `NSPasteboard` の全タイプ退避へ改善予定。
 - **GUI・メニューバー常駐・音声フィードバックは未実装**：ターミナルでログを見ながら動作確認する構成です。
 - **M1 2020 実機での性能・実 `Fn` キー押しテストは未確認**：権限付与後の実機テスト結果を [RELEASE_NOTES.md](./RELEASE_NOTES.md) に反映していきます。
+
+---
+
+## 5. GitHub Pages の更新手順（運用メモ）
+
+公開 URL: [https://shunos-io.github.io/tinyasr-dictation/](https://shunos-io.github.io/tinyasr-dictation/)
+
+- **自動更新**：`main` ブランチへ以下のいずれかを変更して Push すると、[.github/workflows/pages.yml](./.github/workflows/pages.yml) が `mdBook 0.4.43` で自動ビルド・公開します（GitHub Actions の `workflow_dispatch` で手動実行も可能）。
+  - `docs/rust-study/**` / `scripts/prepare-pages.py` / `.github/workflows/pages.yml` / `Cargo.toml` / `src/**`
+- **主要ファイルの役割**：
+  - [scripts/prepare-pages.py](./scripts/prepare-pages.py) — `../../` リンクの GitHub URL 変換、`参照:` 行への折りたたみ実ソース埋め込み、`<!-- FLOW_DEMO -->` 注入、`assets/` コピー、`SUMMARY.md`・`book.toml`・`mermaid-init.js` 生成
+  - [docs/rust-study/assets/](./docs/rust-study/assets/) — 動作シミュレーション（`flow-demo.*`）と折りたたみコードブロック用スタイル・JS（`code-embed.*`）
+- **よく使う確認コマンド**：
+
+  ```zsh
+  # 変換結果の事前確認（生成された .pages-build/ は確認後に削除）
+  python3 scripts/prepare-pages.py && rm -rf .pages-build
+
+  # GitHub Actions の最新デプロイ状況を確認
+  gh run list --repo shunos-io/tinyasr-dictation --limit 3
+  ```
+
+- **新しい章を増やすとき**：`docs/rust-study/` に `.md` を追加し、[scripts/prepare-pages.py](./scripts/prepare-pages.py) の `CHAPTERS` 配列にも追記します。
