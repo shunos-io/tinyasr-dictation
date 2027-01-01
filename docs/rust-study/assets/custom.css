@@ -122,3 +122,36 @@ html.ayu .content main .src-embed > summary code {
   border-color: transparent;
   background-color: transparent;
 }
+
+.utterances-section {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.16);
+}
+
+.utterances-section > h2 {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+}
+
+.utterances-note {
+  margin: 0 0 1rem;
+  font-size: 0.86rem;
+  opacity: 0.8;
+}
+
+.utterances {
+  max-width: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not(.rust) .utterances-section {
+    border-top-color: rgba(203, 213, 225, 0.22);
+  }
+}
+
+html.coal .utterances-section,
+html.navy .utterances-section,
+html.ayu .utterances-section {
+  border-top-color: rgba(203, 213, 225, 0.22);
+}

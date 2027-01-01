@@ -4,6 +4,22 @@
 
 ---
 
+## 2027-01-01 (v0.1.15)
+
+### 追加
+
+- [docs/rust-study/assets/comments.js](./docs/rust-study/assets/comments.js)：GitHub Pages 各ページ末尾に **Utterances**（GitHub Issues 連動、`study-question` ラベル）のコメント欄を埋め込み（mdBook のライト／ダークテーマ切り替えに連動、`index.html` と `/` の Issue 重複を正規化で防止）。
+- [docs/rust-study/assets/custom.css](./docs/rust-study/assets/custom.css)：コメント欄の区切り線・余白スタイルを追加。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`comments.js` を `additional-js` に登録。
+- [README.md](./README.md)：運用メモに `comments.js` / `custom.css` の説明と `gh issue list --label study-question` 確認コマンドを追加。
+- GitHub リポジトリに `study-question` ラベルを作成。
+
+### 備考
+
+- 初回投稿前に [Utterances GitHub App](https://github.com/apps/utterances) を `shunos-io/tinyasr-dictation` リポジトリのみにインストールする必要があります。
+
+---
+
 ## 2027-01-01 (v0.1.14)
 
 ### 追加

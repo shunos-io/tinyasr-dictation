@@ -181,7 +181,7 @@ def main() -> None:
             if css_src.exists():
                 shutil.copy2(css_src, OUT_DIR / css_name)
                 additional_css.append(css_name)
-        for js_name in ("flow-demo.js", "code-embed.js"):
+        for js_name in ("flow-demo.js", "code-embed.js", "comments.js"):
             js_src = ASSETS_DIR / js_name
             if js_src.exists():
                 shutil.copy2(js_src, OUT_DIR / js_name)

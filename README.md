@@ -116,7 +116,7 @@ cd /path/to/tinyasr-dictation
   - `docs/rust-study/**` / `scripts/prepare-pages.py` / `.github/workflows/pages.yml` / `Cargo.toml` / `src/**`
 - **主要ファイルの役割**：
   - [scripts/prepare-pages.py](./scripts/prepare-pages.py) — `../../` リンクの GitHub URL 変換、`参照:` 行への折りたたみ実ソース埋め込み、`<!-- FLOW_DEMO -->` 注入、`assets/` コピー、`SUMMARY.md`・`book.toml`・`mermaid-init.js` 生成
-  - [docs/rust-study/assets/](./docs/rust-study/assets/) — 動作シミュレーション（`flow-demo.*`）と折りたたみコードブロック用スタイル・JS（`code-embed.*`）
+  - [docs/rust-study/assets/](./docs/rust-study/assets/) — 動作シミュレーション（`flow-demo.*`）、折りたたみコードブロック（`code-embed.*`）、フォント・余白調整（`custom.css`）、Utterances コメント欄（`comments.js`）
 - **よく使う確認コマンド**：
 
   ```zsh
@@ -125,6 +125,9 @@ cd /path/to/tinyasr-dictation
 
   # GitHub Actions の最新デプロイ状況を確認
   gh run list --repo shunos-io/tinyasr-dictation --limit 3
+
+  # Pages から投稿された未対応の質問・コメントを確認（Utterances / study-question ラベル）
+  gh issue list --repo shunos-io/tinyasr-dictation --label study-question --state open
   ```
 
 - **新しい章を増やすとき**：`docs/rust-study/` に `.md` を追加し、[scripts/prepare-pages.py](./scripts/prepare-pages.py) の `CHAPTERS` 配列にも追記します。
