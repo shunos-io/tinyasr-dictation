@@ -88,7 +88,7 @@ defaults write com.apple.HIToolbox AppleFnUsageType -int 0
   - VS Code（入力欄）：`AXRole = AXTextField`、`AXValue` / `AXSelectedText` が編集可能
   - iTerm2：`AXRole = AXTextArea`、`AXValue` が編集可能
   - Finder（リネーム外）：`AXRole = AXGroup`、編集不可
-  - Chrome（入力欄フォーカスなし）：`focused_err = -25212`（`kAXErrorNoValue`）→ クリップボードへ保持を確認済み
+  - Chrome / Obsidian 等（既定で AX ツリー無効）：`focused_err = -25212`（`kAXErrorNoValue`）かつ `AXEnhancedUserInterface` / `AXManualAccessibility` が `false` を返すため、`v0.1.40` では入力欄内（例：Gemini Web UI）でも「入力欄なし」と誤判定されていた。`v0.1.60` で **`false` の場合は `Unknown` とみなして `Cmd+V`＋復元へフォールバック** するよう修正済み（代わりに Chrome 等で本当に入力欄にカーソルがない時も `Cmd+V` が送られるトレードオフあり）。
 
 ---
 

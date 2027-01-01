@@ -4,6 +4,27 @@
 
 ---
 
+## 2027-01-01 (v0.1.60)
+
+### バグ修正
+
+- [src/macos.rs](./src/macos.rs)：Chrome（Gemini Web UI 等）や Obsidian のようにアクセシビリティツリーを既定で無効化しているアプリで `AXFocusedUIElement` が `kAXErrorNoValue (-25212)` を返した際、`v0.1.40` で `NotEditable` と誤判定されて `Cmd+V` 貼り付けがスキップされていた問題を修正。
+  - `CoreFoundation` の `CFBooleanGetTypeID` / `CFBooleanGetValue` を追加し、`ax_copy_bool_attr()` で `AXEnhancedUserInterface` と `AXManualAccessibility` を `CFBoolean` として参照。
+  - フォーカス要素欠落時（`-25212` / `-25200` / `null`）にいずれかが `Some(false)` の場合、`classify_missing_focused_element()` で `TextInputFocus::Unknown` を返し、アプリ側の内部 AX 設定を書き換えずに `Cmd+V` ＋クリップボード復元へフォールバックするように変更（ネイティブアプリ等で未設定・`Some(true)` の場合は従来どおり `NotEditable` としてコピー保持）。
+  - 単体テスト `classify_missing_focused_element_falls_back_when_ax_tree_disabled` を追加。
+
+### ドキュメント更新
+
+- [README.md](./README.md)・[docs/faq/macos-and-troubleshooting.md](./docs/faq/macos-and-troubleshooting.md)：Chrome / Obsidian の `AXEnhancedUserInterface` / `AXManualAccessibility` が `false` 時の `Cmd+V` フォールバック挙動とトレードオフを追記。
+- [docs/rust-study/09-ffi-and-unsafe.md](./docs/rust-study/09-ffi-and-unsafe.md)・[10-exercises.md](./docs/rust-study/10-exercises.md)・[13-static-lifetime.md](./docs/rust-study/13-static-lifetime.md)・[15-std-thread.md](./docs/rust-study/15-std-thread.md)・[README.md](./docs/rust-study/README.md)・[assets/flow-demo.js](./docs/rust-study/assets/flow-demo.js)：`src/macos.rs` の行番号リンクを更新。
+
+### 検証状況
+
+- 確認済み：`cargo clippy --no-deps --all-targets`（自クレート警告ゼロ）、`cargo test`（4/4 pass）、`./scripts/rebuild.sh`、`./scripts/package-app.sh --install`、`/Applications/tinyasr-dictation.app` 再起動（PID `69995`）。
+- 未確認：実機での Chrome Gemini Web 入力欄・Obsidian への音声自動貼り付け、および Finder / デスクトップでのコピー保持（`COPY` 表示）。
+
+---
+
 ## 2027-01-01 (v0.1.59)
 
 ### ドキュメント追加

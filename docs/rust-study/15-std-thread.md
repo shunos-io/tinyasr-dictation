@@ -102,7 +102,7 @@ fn main() {
 | [src/audio.rs#L24](../../src/audio.rs#L24) | マイク録音専用スレッドを `thread::spawn(move \|\| run_audio_thread(rx))` で起動 |
 | [src/main.rs#L318](../../src/main.rs#L318) | 認識ワーカースレッド（推論・言語切替・貼り付けを担当し、UI スレッドを止めない） |
 | [src/menubar.rs#L391-L392](../../src/menubar.rs#L391-L392) | `COPY` 表示を `1.5` 秒後に待機表示へ戻すタイマースレッド |
-| [src/macos.rs#L335](../../src/macos.rs#L335)・[L508](../../src/macos.rs#L508)・[L510](../../src/macos.rs#L510) | `Cmd+V` キー押下〜解放の `10ms`、書き込み後 `20ms`、クリップボード復元待ちの `thread::sleep` |
+| [src/macos.rs#L337](../../src/macos.rs#L337)・[L551](../../src/macos.rs#L551)・[L553](../../src/macos.rs#L553) | `Cmd+V` キー押下〜解放の `10ms`、書き込み後 `20ms`、クリップボード復元待ちの `thread::sleep` |
 
 関連：[第8章: スレッド・mpsc・Arc<Mutex<T>>・Drop](./08-concurrency-and-drop.md) / [tx リモコン構造体パターン](./14-worker-handle-pattern.md)
 

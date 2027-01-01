@@ -21,7 +21,7 @@
       clip: 'クリップボード: "old text"',
       caption: '2. Fn 押下: listen-only の CGEventTap が keycode 63 + SecondaryFn（他修飾キーなし）を検知し、cpal でマイクストリームを開きます。',
       links: [
-        { label: 'src/macos.rs#L172-L214', key: 'macos-tap' },
+        { label: 'src/macos.rs#L174-L216', key: 'macos-tap' },
         { label: 'src/audio.rs#L61-L74', key: 'audio-start' }
       ]
     },
@@ -55,7 +55,7 @@
       caption: '5. 認識・自動貼付: --min-ms 以上なら tinyasr で推論し、pbpaste 退避 → pbcopy → Cmd+V 送信 → 待ち時間後に元の内容を復元します。',
       links: [
         { label: 'src/main.rs#L406-L444', key: 'main-asr' },
-        { label: 'src/macos.rs#L498-L518', key: 'macos-paste' }
+        { label: 'src/macos.rs#L541-L560', key: 'macos-paste' }
       ]
     },
     {

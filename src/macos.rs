@@ -154,6 +154,8 @@ unsafe extern "C" {
     ) -> u8;
     fn CFGetTypeID(cf: CFTypeRef) -> usize;
     fn CFStringGetTypeID() -> usize;
+    fn CFBooleanGetTypeID() -> usize;
+    fn CFBooleanGetValue(boolean: CFTypeRef) -> u8;
     fn CFRelease(cf: *const c_void);
 }
 
@@ -415,6 +417,27 @@ fn ax_copy_string_attr(elem: AXUIElementRef, attr_name: &str) -> Option<String> 
         .map(|s| s.to_string_lossy().into_owned())
 }
 
+fn ax_copy_bool_attr(elem: AXUIElementRef, attr_name: &str) -> Option<bool> {
+    let c_attr = CString::new(attr_name).ok()?;
+    let cf_attr =
+        unsafe { CFStringCreateWithCString(ptr::null(), c_attr.as_ptr(), K_CF_STRING_ENCODING_UTF8) };
+    if cf_attr.is_null() {
+        return None;
+    }
+    let _attr_guard = CfGuard(cf_attr);
+
+    let mut raw: CFTypeRef = ptr::null();
+    let err = unsafe { AXUIElementCopyAttributeValue(elem, cf_attr, &mut raw) };
+    if err != K_AX_ERROR_SUCCESS || raw.is_null() {
+        return None;
+    }
+    let _val_guard = CfGuard(raw);
+    if unsafe { CFGetTypeID(raw) != CFBooleanGetTypeID() } {
+        return None;
+    }
+    Some(unsafe { CFBooleanGetValue(raw) != 0 })
+}
+
 fn ax_attr_is_settable(elem: AXUIElementRef, attr_name: &str) -> Option<bool> {
     let c_attr = CString::new(attr_name).ok()?;
     let cf_attr =
@@ -452,6 +475,21 @@ fn classify_focus(
     TextInputFocus::NotEditable(detail)
 }
 
+fn classify_missing_focused_element(
+    bundle_id: &str,
+    err: i32,
+    enhanced_ui: Option<bool>,
+    manual_ax: Option<bool>,
+) -> TextInputFocus {
+    let detail =
+        format!("app={bundle_id} focused_err={err} enh_ui={enhanced_ui:?} manual_ax={manual_ax:?}");
+    if enhanced_ui == Some(false) || manual_ax == Some(false) {
+        TextInputFocus::Unknown(detail)
+    } else {
+        TextInputFocus::NotEditable(detail)
+    }
+}
+
 fn detect_text_input_focus() -> TextInputFocus {
     let Some((pid, bundle_id)) = frontmost_app_pid_and_id() else {
         return TextInputFocus::Unknown("frontmost app unavailable".to_string());
@@ -479,8 +517,13 @@ fn detect_text_input_focus() -> TextInputFocus {
 
     let mut focused: CFTypeRef = ptr::null();
     let err = unsafe { AXUIElementCopyAttributeValue(ax_app, cf_focused, &mut focused) };
-    if err == K_AX_ERROR_NO_VALUE || err == K_AX_ERROR_FAILURE || (err == K_AX_ERROR_SUCCESS && focused.is_null()) {
-        return TextInputFocus::NotEditable(format!("app={bundle_id} focused_err={err}"));
+    if err == K_AX_ERROR_NO_VALUE
+        || err == K_AX_ERROR_FAILURE
+        || (err == K_AX_ERROR_SUCCESS && focused.is_null())
+    {
+        let enhanced_ui = ax_copy_bool_attr(ax_app, "AXEnhancedUserInterface");
+        let manual_ax = ax_copy_bool_attr(ax_app, "AXManualAccessibility");
+        return classify_missing_focused_element(&bundle_id, err, enhanced_ui, manual_ax);
     }
     if err != K_AX_ERROR_SUCCESS {
         return TextInputFocus::Unknown(format!("app={bundle_id} focused_err={err}"));
@@ -518,7 +561,7 @@ pub fn paste_text(text: &str, restore_delay: Duration) -> Result<PasteOutcome, S
 
 #[cfg(test)]
 mod tests {
-    use super::{TextInputFocus, classify_focus};
+    use super::{TextInputFocus, classify_focus, classify_missing_focused_element};
 
     #[test]
     fn classify_focus_handles_editable_and_non_editable() {
@@ -548,6 +591,30 @@ mod tests {
         ));
         assert!(matches!(
             classify_focus("com.example.readonly", Some("AXTextField"), Some(false), Some(false)),
+            TextInputFocus::NotEditable(_)
+        ));
+    }
+
+    #[test]
+    fn classify_missing_focused_element_falls_back_when_ax_tree_disabled() {
+        assert!(matches!(
+            classify_missing_focused_element("com.google.Chrome", -25212, Some(false), None),
+            TextInputFocus::Unknown(_)
+        ));
+        assert!(matches!(
+            classify_missing_focused_element("md.obsidian", -25212, Some(false), Some(false)),
+            TextInputFocus::Unknown(_)
+        ));
+        assert!(matches!(
+            classify_missing_focused_element("com.example.native", -25212, None, None),
+            TextInputFocus::NotEditable(_)
+        ));
+        assert!(matches!(
+            classify_missing_focused_element("com.google.Chrome", -25212, Some(true), None),
+            TextInputFocus::NotEditable(_)
+        ));
+        assert!(matches!(
+            classify_missing_focused_element("com.google.Chrome", -25212, Some(true), Some(true)),
             TextInputFocus::NotEditable(_)
         ));
     }

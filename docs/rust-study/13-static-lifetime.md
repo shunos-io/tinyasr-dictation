@@ -117,6 +117,6 @@ fn main() {
 - `src/menubar.rs` の `LangMenuItem` も同じ考え方で、`title` と `short_tag` に `&'static str` を使っています。
 
 > [!NOTE]
-> `F: FnMut(HotkeyEvent) + 'static`（[src/macos.rs#L239](../../src/macos.rs#L239)）のような **`+ 'static`** は、「このクロージャの中に、途中で消えてしまう短い借用を含めないで」という制約です（`'static` 文字列しか使えない、という意味ではありません）。
+> `F: FnMut(HotkeyEvent) + 'static`（[src/macos.rs#L241](../../src/macos.rs#L241)）のような **`+ 'static`** は、「このクロージャの中に、途中で消えてしまう短い借用を含めないで」という制約です（`'static` 文字列しか使えない、という意味ではありません）。
 
 前章: [use std::fmt; の基本](./12-std-fmt.md) / 目次: [README.md](./README.md)

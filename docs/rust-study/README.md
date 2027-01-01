@@ -25,13 +25,13 @@ flowchart LR
 > 動作イメージを単独ページで開く場合は [assets/flow-demo.html](./assets/flow-demo.html) を参照してください。
 
 1. **バイナリを起動する（`./target/release/tinyasr-dictation`）**
-   - CLI 引数を解析（[src/main.rs#L102-L191](../../src/main.rs#L102-L191)）し、`AXIsProcessTrusted()` でアクセシビリティ（macOS 27 では「デバイスの制御とデータへのアクセス」）権限を確認する（[src/main.rs#L277-L285](../../src/main.rs#L277-L285)、[src/macos.rs#L168-L170](../../src/macos.rs#L168-L170)）。
+   - CLI 引数を解析（[src/main.rs#L102-L191](../../src/main.rs#L102-L191)）し、`AXIsProcessTrusted()` でアクセシビリティ（macOS 27 では「デバイスの制御とデータへのアクセス」）権限を確認する（[src/main.rs#L277-L285](../../src/main.rs#L277-L285)、[src/macos.rs#L170-L172](../../src/macos.rs#L170-L172)）。
    - `models/` から選択中のモデル（既定は `zh.tzf`）・`silero_vad.onnx`（存在すれば `tinypar.tpar` も）をメモリへ常駐ロードし、選択言語がモデルに含まれるか起動時に検証する（[src/main.rs#L287-L302](../../src/main.rs#L287-L302)、[src/main.rs#L460-L480](../../src/main.rs#L460-L480)）。
    - 録音専用スレッド（`AudioRecorder::spawn()`：[src/audio.rs#L22-L26](../../src/audio.rs#L22-L26)）と認識ワーカースレッドを起動したあと、メインスレッドで `CGEventTap` の監視ループに入る（[src/main.rs#L304-L458](../../src/main.rs#L304-L458)）。
    - **この待機中はマイクを開いていない**ため、オレンジ色のマイクランプは消灯したまま。
 
 2. **`Fn` キーを押し続ける（録音開始）**
-   - メインスレッドの listen-only `CGEventTap` が `keycode == 63`（`kVK_Function`）＋ `SecondaryFn` フラグ（他修飾キーなし）を検知し、`HotkeyEvent::FnDown` を認識ワーカーへ送る（[src/macos.rs#L172-L214](../../src/macos.rs#L172-L214)）。
+   - メインスレッドの listen-only `CGEventTap` が `keycode == 63`（`kVK_Function`）＋ `SecondaryFn` フラグ（他修飾キーなし）を検知し、`HotkeyEvent::FnDown` を認識ワーカーへ送る（[src/macos.rs#L174-L216](../../src/macos.rs#L174-L216)）。
    - 認識ワーカーが `recorder.start()` を呼び、録音専用スレッドへ `AudioCmd::Start` を送信（[src/audio.rs#L28-L30](../../src/audio.rs#L28-L30)）。
    - 録音専用スレッドが `cpal` でマイクを開き、`f32` / `i16` / `u16` の入力をモノラル平均化して共有バッファ（`Arc<Mutex<Vec<f32>>>`）へ溜め込む（[src/audio.rs#L61-L74](../../src/audio.rs#L61-L74)、[src/audio.rs#L101-L178](../../src/audio.rs#L101-L178)）。この間だけマイクランプが点灯。
 
@@ -43,7 +43,7 @@ flowchart LR
 
 4. **ローカル音声認識 & 自動貼り付け（入力欄なし時はコピー保持）**
    - 認識ワーカーが常駐モデル（`tinyasr`）でテキスト化し、ターミナルへ `[asr] ...` を出力する（[src/main.rs#L406-L444](../../src/main.rs#L406-L444)）。
-   - `--no-paste` が付いていなければ `paste_text()` を呼び、入力欄なら `pbpaste` 退避 → `pbcopy` → `Cmd+V` 送信 → `--restore-delay-ms` 後に復元。編集可能な入力欄がないときは `Cmd+V` を送らずクリップボードに保持し、メニューバーへ `COPY` を約 `1.5` 秒表示する（[src/macos.rs#L455-L518](../../src/macos.rs#L455-L518)）。
+   - `--no-paste` が付いていなければ `paste_text()` を呼び、入力欄なら `pbpaste` 退避 → `pbcopy` → `Cmd+V` 送信 → `--restore-delay-ms` 後に復元。編集可能な入力欄がないときは `Cmd+V` を送らずクリップボードに保持し、メニューバーへ `COPY` を約 `1.5` 秒表示する（[src/macos.rs#L493-L560](../../src/macos.rs#L493-L560)）。
 
 5. **終了する（`Ctrl + C`）**
    - SIGINT によりプロセスが終了する（通常終了して `AudioRecorder` が破棄されるときは `Drop` で `AudioCmd::Shutdown` を送信：[src/audio.rs#L43-L47](../../src/audio.rs#L43-L47)）。
