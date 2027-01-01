@@ -99,6 +99,7 @@ def embed_source_blocks(text: str) -> tuple[str, dict[str, str]]:
         longest_fence = max((len(m.group(0)) for m in re.finditer(r"`+", snippet)), default=2)
         fence = "`" * max(3, longest_fence + 1)
         lang = LANG_BY_EXT.get(target.suffix.lower(), "")
+        fence_info = "rust,noplayground" if lang == "rust" else lang
         token = f"<!-- SRC_EMBED_{len(blocks)} -->"
         blocks[token] = "\n".join(
             [
@@ -106,7 +107,7 @@ def embed_source_blocks(text: str) -> tuple[str, dict[str, str]]:
                 f'<details class="src-embed" data-start-line="{start}" data-end-line="{end}">',
                 f'<summary>ソースコードを表示: <code>{rel_path}</code><span class="src-embed-range">L{start}-L{end}</span></summary>',
                 "",
-                f"{fence}{lang}",
+                f"{fence}{fence_info}",
                 snippet,
                 fence,
                 "",
@@ -268,6 +269,11 @@ git-repository-url = "https://github.com/{REPO}"
 edit-url-template = "https://github.com/{REPO}/edit/{BRANCH}/docs/rust-study/{{path}}"
 additional-css = [{css_toml}]
 additional-js = [{js_toml}]
+
+[output.html.playground]
+editable = true
+runnable = true
+copyable = true
 """
     (OUT_DIR / "book.toml").write_text(book_toml, encoding="utf-8")
     print(f"[prepare-pages] generated mdBook source at {OUT_DIR} ({len(CHAPTERS)} pages, {total_embeds} embedded snippets)")

@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.22)
+
+### 修正
+
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：mdBook の `[output.html.playground]` で `editable = true` / `runnable = true` / `copyable = true` を有効化し、GitHub Pages 上で第0章・第2・3章・スニペット集の `rust` サンプルをその場で編集・実行できるように修正（実ソースの折りたたみ引用ブロックは `rust,noplayground` を付与して読み取り専用のまま維持）。
+
+---
+
 ## 2027-01-01 (v0.1.21)
 
 ### 追加
