@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.20)
+
+### 追加
+
+- [docs/rust-study/02-cli-and-errors.md](./docs/rust-study/02-cli-and-errors.md)：Issue [#2](https://github.com/shunos-io/tinyasr-dictation/issues/2) の質問に対応し、`1. 設定をまとめる struct Config` に Rust Playground で実行できる `struct Config` のサンプルコード（省略記法・`Option<PathBuf>` の `if let Some` 分岐・`Vec<String>`・`#[derive(Debug)]`）を追加。
+
+---
+
 ## 2027-01-01 (v0.1.19)
 
 ### 追加

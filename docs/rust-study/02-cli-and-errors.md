@@ -11,6 +11,48 @@ Rust では「値がないかもしれない」を **`Option<T>`**、「失敗�
 - `para: Option<PathBuf>`（[src/main.rs#L19](../../src/main.rs#L19)）：段落整形モデルを使うときは `Some(path)`、使わないときは `None`。`null` が存在しないため、使う前に必ず有無の分岐が必要になる。
 - `context_phrases: Vec<String>`（[src/main.rs#L27](../../src/main.rs#L27)）：可変長配列（所有権を持つ文字列のリスト）。
 
+### `struct Config` の簡単なサンプル
+
+関連する設定値を 1 つの型にまとめるのが `struct` です（そのまま **▶ 再生ボタン** で実行できます）。
+
+```rust
+use std::path::PathBuf;
+
+#[derive(Debug)]
+struct Config {
+    lang: String,
+    para: Option<PathBuf>,
+    threads: usize,
+    context_phrases: Vec<String>,
+}
+
+fn main() {
+    let lang = "en".to_string();
+
+    // 変数名とフィールド名が同じなら `lang,` と省略できる
+    let cfg = Config {
+        lang,
+        para: Some(PathBuf::from("models/tinypar.tpar")),
+        threads: 4,
+        context_phrases: vec!["tinyasr".to_string(), "Rust".to_string()],
+    };
+
+    println!("lang = {}, threads = {}", cfg.lang, cfg.threads);
+    println!("hotwords = {:?}", cfg.context_phrases);
+
+    // Option は null がないため、Some / None を分岐してから取り出す
+    if let Some(path) = &cfg.para {
+        println!("para = {}", path.display());
+    } else {
+        println!("para = (disabled)");
+    }
+}
+```
+
+- **`#[derive(Debug)]`**：`println!("{cfg:?}")` のように中身をデバッグ表示できるようにする指定。
+- **`Option<PathBuf>`**：`para: None` に書き換えて実行すると、`else` 側の `para = (disabled)` が表示されます。
+- **`vec![...]`**：可変長配列 `Vec<String>` を手軽に作るマクロ（後から `.push(...)` で追加可能）。
+
 ---
 
 ## 2. `env!` マクロとパス解決
