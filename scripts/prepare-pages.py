@@ -238,11 +238,11 @@ def main() -> None:
     ]
     for filename, title in INTRO_CHAPTERS:
         summary_lines.append(f"- [{title}]({filename})")
+        if filename == "00-hello-world.md":
+            for s_file, s_title in SNIPPET_PAGES:
+                summary_lines.append(f"    - [{s_title}]({s_file})")
     summary_lines.extend(["", "# 本編（tinyasr-dictation）", ""])
     for filename, title in MAIN_CHAPTERS:
-        summary_lines.append(f"- [{title}]({filename})")
-    summary_lines.extend(["", "# 文法スニペット集", ""])
-    for filename, title in SNIPPET_PAGES:
         summary_lines.append(f"- [{title}]({filename})")
     (BOOK_SRC / "SUMMARY.md").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
 

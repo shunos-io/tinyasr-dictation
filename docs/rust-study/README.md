@@ -52,9 +52,13 @@ flowchart LR
 
 ## 目次・進捗チェックリスト
 
-### 第0部: 基礎（まず動かす）
+### 導入（まず動かす・文法スニペット集）
 
 - [ ] [第0章: Hello, world! と基本の実行](./00-hello-world.md) — `fn main()`、`println!`、`let` / `let mut`、関数（Playground 実行対応）
+  - [条件分岐（if / match）](./snippets/control-flow.md)
+  - [struct・enum](./snippets/struct-enum.md)
+  - [impl（メソッド・Drop）](./snippets/impl-and-methods.md)
+  - [Option・Result・? 演算子](./snippets/option-result.md)
 
 ### 本編: `tinyasr-dictation` を読み解く
 
@@ -64,13 +68,6 @@ flowchart LR
 - [ ] [第4章: スレッド・mpsc・Arc<Mutex<T>>・Drop (RAII)](./04-concurrency-and-drop.md) — 所有権をスレッド間で安全に扱う設計、`AudioRecorder` のアクター風構造
 - [ ] [第5章: FFI・unsafe と macOS API 連携](./05-ffi-and-unsafe.md) — `extern "C"`、`CGEventTap` コールバック、`Box` によるコンテキスト受け渡し、`pbcopy`/`pbpaste`
 - [ ] [第6章: 手を動かすリファクタリング・機能追加課題](./06-exercises.md) — 初級から上級まで 5 つの実践課題
-
-### 文法スニペット集（逆引き・Playground 実行対応）
-
-- [条件分岐（if / match）](./snippets/control-flow.md)
-- [struct・enum](./snippets/struct-enum.md)
-- [impl（メソッド・Drop）](./snippets/impl-and-methods.md)
-- [Option・Result・? 演算子](./snippets/option-result.md)
 
 ---
 

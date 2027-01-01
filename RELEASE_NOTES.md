@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.26)
+
+### 変更
+
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)・[docs/rust-study/README.md](./docs/rust-study/README.md)：文法スニペット集（4 ページ）を別パートではなく `第0章: Hello, world! と基本の実行` の子項目としてネスト表示するよう整理。
+
+---
+
 ## 2027-01-01 (v0.1.25)
 
 ### 追加
