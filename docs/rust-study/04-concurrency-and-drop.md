@@ -42,11 +42,11 @@ enum AudioCmd {
 
 ## 4. `main.rs` 側のスレッド構成
 
-参照: [src/main.rs (L227-L297)](../../src/main.rs#L227-L297)
+参照: [src/main.rs (L232-L315)](../../src/main.rs#L232-L315)
 
-- **メインスレッド**：`run_fn_key_listener(tx)`（[src/main.rs#L296](../../src/main.rs#L296)）が `CFRunLoopRun()` でブロックして `Fn` キーイベントを待ち続け、`HotkeyEvent` を `tx` へ流す。
-- **認識ワーカー**：`thread::spawn(move || { ... while let Ok(ev) = rx.recv() { ... } })`（[src/main.rs#L236-L294](../../src/main.rs#L236-L294)）が `models` や `recorder` の所有権を受け取り、録音制御・推論・貼り付けを担当。
-- `let context_refs: Vec<&str> = context_owned.iter().map(String::as_str).collect();`（[src/main.rs#L237](../../src/main.rs#L237)）：`Vec<String>` から借用スライス `&[&str]` の配列を作る定番イディオム。
+- **メインスレッド**：`install_fn_key_listener(tx)`（[src/main.rs#L307](../../src/main.rs#L307)）をメイン RunLoop に接続したあと、`menubar::run_menu_bar(...)`（[src/main.rs#L314](../../src/main.rs#L314)）でメニューバーと `CGEventTap` の両方を駆動する。
+- **認識ワーカー**：`thread::spawn(move || { ... while let Ok(ev) = rx.recv() { ... } })`（[src/main.rs#L241-L305](../../src/main.rs#L241-L305)）が `models` や `recorder` の所有権を受け取り、録音制御・推論・貼り付けを担当。
+- `let context_refs: Vec<&str> = context_owned.iter().map(String::as_str).collect();`（[src/main.rs#L242](../../src/main.rs#L242)）：`Vec<String>` から借用スライス `&[&str]` の配列を作る定番イディオム。
 
 ---
 

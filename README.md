@@ -108,15 +108,16 @@ cd /path/to/tinyasr-dictation
 
 ---
 
-## 5. Applications から起動（`.app` バンドル化・Step 1）
+## 5. Applications から起動（メニューバー常駐 `.app`）
 
-メニューバー UI なしの最小 `.app` バンドル（`LSUIElement = true`・モデル同梱・固定署名・`NSMicrophoneUsageDescription` 付き）を作成して `/Applications/tinyasr-dictation.app` に配置できます。
+右上のメニューバーアイコン付き `.app` バンドル（`LSUIElement = true`・モデル同梱・固定署名・`NSMicrophoneUsageDescription` 付き）を作成して `/Applications/tinyasr-dictation.app` に配置できます。
 
 ```zsh
 cd /path/to/tinyasr-dictation
 ./scripts/package-app.sh --install
 ```
 
+- **メニューバー表示**：待機中（マイクアイコン）・録音中（塗りマイク＋`REC`）・認識中（波形＋`...`）・権限不足（警告アイコン）。クリックメニューから **状態確認 / ログを開く / アクセシビリティ設定を開く / 終了（`Cmd+Q`）** ができます。
 - **初回権限設定**：`システム設定` → `プライバシーとセキュリティ` → `アクセシビリティ`（macOS 27 では「デバイスの制御とデータへのアクセス」）へ `/Applications/tinyasr-dictation.app` を追加して **ON** にします（マイク権限は初回 `Fn` 押下時に許可）。
 - **ログ確認**（非ターミナル起動時は自動でファイル追記）：
 
@@ -124,13 +125,7 @@ cd /path/to/tinyasr-dictation
   tail -f ~/Library/Logs/tinyasr-dictation.log
   ```
 
-- **停止方法**（Step 1 はメニューバーアイコン未実装のため）：
-
-  ```zsh
-  pkill -x tinyasr-dictation
-  ```
-
-> ※ `.app` からの実起動・マイク許可ダイアログ・`Fn` キー入力・`Cmd+V` 自動貼り付けは **未確認** です。
+> ※ メニューバー常駐表示・アイコン切替・`終了` メニューおよび修正後の実機 `Cmd+V` 自動貼り付け動作は **未確認** です。
 
 ---
 

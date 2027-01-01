@@ -4,6 +4,25 @@
 
 ---
 
+## 2027-01-01 (v0.1.35)
+
+### 追加
+
+- [src/menubar.rs](./src/menubar.rs)：外部クレートゼロ（`AppKit` / `libobjc` の FFI＋SF Symbols＋`dispatch_async_f`）で右上メニューバー常駐アイコン（`NSStatusItem`）を実装。待機（`mic`）・録音中（`mic.fill` + `REC`）・認識中（`waveform` + `...`）・権限不足（`exclamationmark.triangle`）を表示し、メニューから「ログを開く」「アクセシビリティ設定を開く」「終了（`Cmd+Q`）」が可能。
+- [src/macos.rs](./src/macos.rs)：`install_fn_key_listener()` ＋ `FnKeyTapGuard`（`Drop` で `CFRelease`）へ分割し、`NSApplication.run()` と同一のメイン `CFRunLoop` で `CGEventTap` を安全に共存（`listenOnly`・再有効化・`keycode == 63` は維持）。
+- [src/main.rs](./src/main.rs)・[README.md](./README.md)：録音・認識・待機・権限不足時のメニューバー状態連携と使い方ドキュメントを更新。
+- [docs/rust-study/](./docs/rust-study/)：`src/main.rs`・`src/macos.rs` の行番号変更と `FnKeyTapGuard` 導入に合わせて参照リンク・解説を更新。
+
+### 確認済み（直前の実機ログ）
+
+- `LC_CTYPE=UTF-8` 修正版で 3 連続の音声認識（`3.15s -> 99.9ms`・`2.88s -> 80.0ms`・`3.51s -> 91.4ms`）および新メニューバー版の起動（`load=155.3 ms`・生存確認）を確認。
+
+### 未確認事項
+
+- 右上メニューバーアイコンの描画・状態切替・メニュー操作、および修正後の実機 `Cmd+V` 自動貼り付け動作・M1 2020 実機計測は **未確認**。
+
+---
+
 ## 2027-01-01 (v0.1.34)
 
 ### 修正

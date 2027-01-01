@@ -144,8 +144,28 @@ extern "C" fn event_tap_callback(
     event
 }
 
-/// Blocks the current thread running a listen-only `CGEventTap` for the Fn (Globe) key.
-pub fn run_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<(), String> {
+/// Keeps the listen-only `CGEventTap` alive while the main `CFRunLoop` (or `NSApp run`) executes.
+pub struct FnKeyTapGuard {
+    _ctx: Box<TapContext>,
+    tap: CFMachPortRef,
+    source: CFRunLoopSourceRef,
+}
+
+impl Drop for FnKeyTapGuard {
+    fn drop(&mut self) {
+        unsafe {
+            if !self.source.is_null() {
+                CFRelease(self.source);
+            }
+            if !self.tap.is_null() {
+                CFRelease(self.tap);
+            }
+        }
+    }
+}
+
+/// Attaches a listen-only `CGEventTap` for the Fn (Globe) key to the current thread's RunLoop.
+pub fn install_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<FnKeyTapGuard, String> {
     let mut ctx = Box::new(TapContext {
         tx,
         fn_down: false,
@@ -182,11 +202,20 @@ pub fn run_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<(), String> {
         let rl = CFRunLoopGetCurrent();
         CFRunLoopAddSource(rl, source, kCFRunLoopCommonModes);
         CGEventTapEnable(tap, true);
-        CFRunLoopRun();
-        CFRelease(source);
-        CFRelease(tap);
     }
 
+    Ok(FnKeyTapGuard {
+        _ctx: ctx,
+        tap,
+        source,
+    })
+}
+
+/// Blocks the current thread running a listen-only `CGEventTap` for the Fn (Globe) key.
+#[allow(dead_code)]
+pub fn run_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<(), String> {
+    let _guard = install_fn_key_listener(tx)?;
+    unsafe { CFRunLoopRun() };
     Ok(())
 }
 

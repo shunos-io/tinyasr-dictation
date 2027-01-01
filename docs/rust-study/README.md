@@ -3,7 +3,7 @@
 実際に動く macOS 向け Push-to-Talk 音声入力デーモン（約 770 行）を教材にして、Rust の基礎から実用的な所有権・並列処理・FFI までを **章ごとに少しずつ** 読み解く学習ディレクトリです。
 
 > [!TIP]
-> 各章のソース参照リンク（例: `../../src/main.rs#L54-L135`）は VS Code やエディタ上でそのまま該当行へジャンプできます。
+> 各章のソース参照リンク（例: `../../src/main.rs#L56-L137`）は VS Code やエディタ上でそのまま該当行へジャンプできます。
 
 ---
 
@@ -25,9 +25,9 @@ flowchart LR
 > 動作イメージを単独ページで開く場合は [assets/flow-demo.html](./assets/flow-demo.html) を参照してください。
 
 1. **バイナリを起動する（`./target/release/tinyasr-dictation`）**
-   - CLI 引数を解析（[src/main.rs#L54-L135](../../src/main.rs#L54-L135)）し、`AXIsProcessTrusted()` でアクセシビリティ（macOS 27 では「デバイスの制御とデータへのアクセス」）権限を確認する（[src/main.rs#L192-L197](../../src/main.rs#L192-L197)、[src/macos.rs#L99-L101](../../src/macos.rs#L99-L101)）。
-   - `models/` から `zh.tzf`・`silero_vad.onnx`（存在すれば `tinypar.tpar` も）をメモリへ常駐ロードし、`--lang` がモデルに含まれるか起動時に検証する（[src/main.rs#L200-L213](../../src/main.rs#L200-L213)）。
-   - 録音専用スレッド（`AudioRecorder::spawn()`：[src/audio.rs#L22-L26](../../src/audio.rs#L22-L26)）と認識ワーカースレッドを起動したあと、メインスレッドで `CGEventTap` の監視ループに入る（[src/main.rs#L227-L296](../../src/main.rs#L227-L296)）。
+   - CLI 引数を解析（[src/main.rs#L56-L137](../../src/main.rs#L56-L137)）し、`AXIsProcessTrusted()` でアクセシビリティ（macOS 27 では「デバイスの制御とデータへのアクセス」）権限を確認する（[src/main.rs#L194-L202](../../src/main.rs#L194-L202)、[src/macos.rs#L99-L101](../../src/macos.rs#L99-L101)）。
+   - `models/` から `zh.tzf`・`silero_vad.onnx`（存在すれば `tinypar.tpar` も）をメモリへ常駐ロードし、`--lang` がモデルに含まれるか起動時に検証する（[src/main.rs#L205-L218](../../src/main.rs#L205-L218)）。
+   - 録音専用スレッド（`AudioRecorder::spawn()`：[src/audio.rs#L22-L26](../../src/audio.rs#L22-L26)）と認識ワーカースレッドを起動したあと、メインスレッドで `CGEventTap` の監視ループに入る（[src/main.rs#L232-L315](../../src/main.rs#L232-L315)）。
    - **この待機中はマイクを開いていない**ため、オレンジ色のマイクランプは消灯したまま。
 
 2. **`Fn` キーを押し続ける（録音開始）**
@@ -39,11 +39,11 @@ flowchart LR
    - `CGEventTap` が `HotkeyEvent::FnUp` を送信。
    - 認識ワーカーが `recorder.stop()` を呼び、`AudioCmd::Stop { reply }` でワンショット返信用チャネルを渡して待機する（[src/audio.rs#L32-L40](../../src/audio.rs#L32-L40)）。
    - 録音専用スレッドが `cpal::Stream` を即 `drop()` してマイクを閉じ（ランプ消灯）、バッファを `std::mem::take` で取り出して線形リサンプリングで `16kHz` mono に変換して返す（[src/audio.rs#L75-L91](../../src/audio.rs#L75-L91)、[src/audio.rs#L196-L220](../../src/audio.rs#L196-L220)）。
-   - 録音が `--min-ms`（既定 `250ms`）未満の短い誤タップなら認識せずスキップする（[src/main.rs#L263-L269](../../src/main.rs#L263-L269)）。
+   - 録音が `--min-ms`（既定 `250ms`）未満の短い誤タップなら認識せずスキップする（[src/main.rs#L270-L278](../../src/main.rs#L270-L278)）。
 
 4. **ローカル音声認識 & 自動貼り付け**
-   - 認識ワーカーが常駐モデル（`tinyasr`）でテキスト化し、ターミナルへ `[asr] ...` を出力する（[src/main.rs#L271-L286](../../src/main.rs#L271-L286)）。
-   - `--no-paste` が付いていなければ `paste_text()` を呼び、`pbpaste` で元のテキストを退避 → `pbcopy` で認識結果を書き込み → `CGEventPost` で `Cmd+V` を送信 → `--restore-delay-ms`（既定 `250ms`）後に元のクリップボードを復元する（[src/macos.rs#L251-L261](../../src/macos.rs#L251-L261)）。
+   - 認識ワーカーが常駐モデル（`tinyasr`）でテキスト化し、ターミナルへ `[asr] ...` を出力する（[src/main.rs#L280-L296](../../src/main.rs#L280-L296)）。
+   - `--no-paste` が付いていなければ `paste_text()` を呼び、`pbpaste` で元のテキストを退避 → `pbcopy` で認識結果を書き込み → `CGEventPost` で `Cmd+V` を送信 → `--restore-delay-ms`（既定 `250ms`）後に元のクリップボードを復元する（[src/macos.rs#L280-L290](../../src/macos.rs#L280-L290)）。
 
 5. **終了する（`Ctrl + C`）**
    - SIGINT によりプロセスが終了する（通常終了して `AudioRecorder` が破棄されるときは `Drop` で `AudioCmd::Shutdown` を送信：[src/audio.rs#L43-L47](../../src/audio.rs#L43-L47)）。

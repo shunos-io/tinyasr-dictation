@@ -1,5 +1,6 @@
 mod audio;
 mod macos;
+mod menubar;
 
 use std::env;
 use std::fs::{self, OpenOptions};
@@ -12,7 +13,8 @@ use std::time::{Duration, Instant};
 use tinyasr::{DEFAULT_BEAM, DEFAULT_CONTEXT_SCORE, Models, SAMPLE_RATE, Transcription, Word};
 
 use crate::audio::AudioRecorder;
-use crate::macos::{HotkeyEvent, is_accessibility_trusted, paste_text, run_fn_key_listener};
+use crate::macos::{HotkeyEvent, install_fn_key_listener, is_accessibility_trusted, paste_text};
+use crate::menubar::{STATE_IDLE, STATE_NO_ACCESSIBILITY, STATE_RECORDING, STATE_TRANSCRIBING};
 
 struct Config {
     model: PathBuf,
@@ -190,10 +192,13 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     if !is_accessibility_trusted() {
-        return Err(
-            "Accessibility permission is required to monitor the Fn key and send Cmd+V. Enable this binary in System Settings > Privacy & Security > Accessibility."
-                .into(),
-        );
+        let msg = "Accessibility permission is required to monitor the Fn key and send Cmd+V. Enable this binary in System Settings > Privacy & Security > Accessibility.";
+        if !std::io::stdout().is_terminal() && !std::io::stderr().is_terminal() {
+            log_err(&format!("[error] {msg}"));
+            menubar::run_menu_bar(STATE_NO_ACCESSIBILITY, "権限未付与（再起動後に有効）");
+            return Ok(());
+        }
+        return Err(msg.into());
     }
 
     let t_load = Instant::now();
@@ -244,6 +249,7 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                         continue;
                     }
                     is_recording = true;
+                    menubar::set_state(STATE_RECORDING);
                     log_err("[rec] start (Fn down)");
                     recorder.start();
                 }
@@ -256,6 +262,7 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                         Ok(data) => data,
                         Err(err) => {
                             log_err(&format!("[rec] error: {err}"));
+                            menubar::set_state(STATE_IDLE);
                             continue;
                         }
                     };
@@ -265,9 +272,11 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                             "[rec] skipped (too short: {dur_s:.2}s < {:.2}s)",
                             cfg.min_ms as f64 / 1000.0
                         ));
+                        menubar::set_state(STATE_IDLE);
                         continue;
                     }
 
+                    menubar::set_state(STATE_TRANSCRIBING);
                     let t_asr = Instant::now();
                     match transcribe_pcm(&models, &lang, beam, &context_refs, &pcm) {
                         Ok(text) => {
@@ -275,6 +284,7 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                             let x_rt = if ms > 0.0 { dur_s / (ms / 1000.0) } else { 0.0 };
                             if text.is_empty() {
                                 log_err(&format!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) <no speech>"));
+                                menubar::set_state(STATE_IDLE);
                                 continue;
                             }
                             log_out(&format!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) {text}"));
@@ -288,12 +298,20 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                             log_err(&format!("[asr] error: {err}"));
                         }
                     }
+                    menubar::set_state(STATE_IDLE);
                 }
             }
         }
     });
 
-    run_fn_key_listener(tx)?;
+    let _tap_guard = install_fn_key_listener(tx)?;
+    let model_name = cfg
+        .model
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "model".to_string());
+    let info_line = format!("モデル: {model_name} ({})", cfg.lang);
+    menubar::run_menu_bar(STATE_IDLE, &info_line);
     Ok(())
 }
 
@@ -305,7 +323,7 @@ fn bundle_asset_path(filename: &str) -> Option<PathBuf> {
     candidate.exists().then_some(candidate)
 }
 
-fn app_log_path() -> Option<PathBuf> {
+pub(crate) fn app_log_path() -> Option<PathBuf> {
     let home = env::var_os("HOME")?;
     Some(PathBuf::from(home).join("Library/Logs/tinyasr-dictation.log"))
 }
