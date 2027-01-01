@@ -45,6 +45,7 @@ MAIN_CHAPTERS = [
     ("10-exercises.md", "手を動かすリファクタリング・機能追加課題"),
     ("11-derive-and-debug.md", "derive(Debug) と定番 derive"),
     ("12-std-fmt.md", "use std::fmt; の基本"),
+    ("13-static-lifetime.md", "&'static str と 'static"),
 ]
 
 SNIPPET_PAGES = [

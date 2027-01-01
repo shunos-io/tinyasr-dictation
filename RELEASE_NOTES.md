@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.53)
+
+### ドキュメント追加
+
+- [docs/rust-study/13-static-lifetime.md](./docs/rust-study/13-static-lifetime.md)：`&'static str` の意味、`String` との使い分け、`const` プリセット配列、`+ 'static` の補足、`src/main.rs`（`LangPreset` / `LANG_PRESETS`）実例埋め込みを追加（全 3 サンプルを `rustc --edition 2024` で警告ゼロ確認済み）。
+- [docs/rust-study/README.md](./docs/rust-study/README.md)・[scripts/prepare-pages.py](./scripts/prepare-pages.py) に追加。
+
+---
+
 ## 2027-01-01 (v0.1.52)
 
 ### ドキュメント追加

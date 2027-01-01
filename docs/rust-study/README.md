@@ -70,6 +70,7 @@ flowchart LR
 - [ ] [第10章: 手を動かすリファクタリング・機能追加課題](./10-exercises.md) — 初級から上級まで 5 つの実践課題
 - [ ] [`#[derive(Debug)]` と定番 `derive`](./11-derive-and-debug.md) — `{:?}` / `{:#?}` / `dbg!`、`Display` との違い、`Clone` / `Copy` / `PartialEq` / `Eq`
 - [ ] [`use std::fmt;`（表示フォーマットの基本）](./12-std-fmt.md) — `fmt::Display`、`write!`、数値ゼロ埋め・小数点、独自エラー型への実装
+- [ ] [`&'static str` と `'static` ライフタイム](./13-static-lifetime.md) — 文字列リテラル、`String` との使い分け、`const` プリセット配列、`+ 'static`
 
 ---
 
