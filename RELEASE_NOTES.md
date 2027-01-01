@@ -4,6 +4,13 @@
 
 ---
 
+## 2027-01-01 (v0.1.5)
+
+### 変更
+- [docs/rust-study/assets/flow-demo.html](./docs/rust-study/assets/flow-demo.html)：シミュレーション注記文言を「※ 英語モデル（`--model models/en.tzf`）利用時の動作イメージです。」のみに簡略化。
+
+---
+
 ## 2027-01-01 (v0.1.4)
 
 ### 追加
