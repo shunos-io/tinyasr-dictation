@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.14)
+
+### 追加
+
+- [docs/rust-study/03-audio-and-generics.md](./docs/rust-study/03-audio-and-generics.md)：冒頭に `16kHz`（サンプリングレート）・`mono`（モノラル）・`Vec<f32>`（`-1.0`〜`1.0` 正規化波形）の補足説明を追加。
+
+---
+
 ## 2027-01-01 (v0.1.13)
 
 ### 追加
