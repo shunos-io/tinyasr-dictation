@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.24)
+
+### 変更
+
+- [docs/rust-study/assets/toc-format.js](./docs/rust-study/assets/toc-format.js)・[custom.css](./docs/rust-study/assets/custom.css)・[scripts/prepare-pages.py](./scripts/prepare-pages.py)：サイドバー目次の `第N章: ...` 項目を 2 行表示（1 行目：`第N章`、2 行目：インデント付きフルタイトル）に整形し、各章の正式タイトルを復元。
+
+---
+
 ## 2027-01-01 (v0.1.23)
 
 ### 修正

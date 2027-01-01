@@ -33,16 +33,16 @@ ALERT_LABELS = {
 
 INTRO_CHAPTERS = [
     ("README.md", "はじめに・全体像"),
-    ("00-hello-world.md", "第0章: Hello, world!"),
+    ("00-hello-world.md", "第0章: Hello, world! と基本の実行"),
 ]
 
 MAIN_CHAPTERS = [
-    ("01-overview-and-cargo.md", "第1章: Cargo と構成"),
-    ("02-cli-and-errors.md", "第2章: Config・Option・Result"),
-    ("03-audio-and-generics.md", "第3章: 音声処理とテスト"),
-    ("04-concurrency-and-drop.md", "第4章: スレッドと Drop"),
-    ("05-ffi-and-unsafe.md", "第5章: FFI と macOS API"),
-    ("06-exercises.md", "第6章: 実践課題"),
+    ("01-overview-and-cargo.md", "第1章: プロジェクト全体像と Cargo.toml"),
+    ("02-cli-and-errors.md", "第2章: struct / Option / Result と CLI 引数パース"),
+    ("03-audio-and-generics.md", "第3章: 音声処理・スライス・クロージャ・単体テスト"),
+    ("04-concurrency-and-drop.md", "第4章: スレッド・mpsc・Arc<Mutex<T>>・Drop"),
+    ("05-ffi-and-unsafe.md", "第5章: FFI・unsafe と macOS API 連携"),
+    ("06-exercises.md", "第6章: 手を動かすリファクタリング・機能追加課題"),
 ]
 
 SNIPPET_PAGES = [
@@ -220,7 +220,7 @@ def main() -> None:
                 hashed_name = f"{css_src.stem}.{digest}{css_src.suffix}"
                 (OUT_DIR / hashed_name).write_bytes(data)
                 additional_css.append(hashed_name)
-        for js_name in ("flow-demo.js", "code-embed.js", "comments.js", "inline-questions.js"):
+        for js_name in ("flow-demo.js", "code-embed.js", "comments.js", "inline-questions.js", "toc-format.js"):
             js_src = ASSETS_DIR / js_name
             if js_src.exists():
                 data = js_src.read_bytes()
