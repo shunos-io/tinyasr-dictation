@@ -8,7 +8,7 @@
 
 ### 修正
 
-- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：mdBook の `[output.html.playground]` で `editable = true` / `runnable = true` / `copyable = true` を有効化し、GitHub Pages 上で第0章・第2・3章・スニペット集の `rust` サンプルをその場で編集・実行できるように修正（実ソースの折りたたみ引用ブロックは `rust,noplayground` を付与して読み取り専用のまま維持）。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：mdBook の `[output.html.playground]` で `editable = true` / `runnable = true` / `copyable = true` を有効化し、`fn main()` を含む独立 `rust` コードブロックをビルド時に `rust,editable` へ変換して、GitHub Pages 上でその場編集・実行できるように修正（実ソースの折りたたみ引用ブロックは `rust,noplayground` を付与して読み取り専用のまま維持）。
 
 ---
 

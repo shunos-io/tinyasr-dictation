@@ -118,6 +118,18 @@ def embed_source_blocks(text: str) -> tuple[str, dict[str, str]]:
     return "\n".join(out_lines) + ("\n" if text.endswith("\n") else ""), blocks
 
 
+def make_rust_blocks_editable(text: str) -> str:
+    """Turn standalone ```rust blocks with fn main() into ```rust,editable for mdBook."""
+
+    def repl(match: re.Match[str]) -> str:
+        body = match.group(1)
+        if "fn main()" in body:
+            return f"```rust,editable\n{body}```"
+        return match.group(0)
+
+    return re.sub(r"```rust\n(.*?)```", repl, text, flags=re.DOTALL)
+
+
 def rewrite_links(text: str) -> str:
     # Convert GitHub-style alerts to readable mdBook blockquotes.
     for kind, label in ALERT_LABELS.items():
@@ -180,6 +192,7 @@ def main() -> None:
         content, embed_blocks = embed_source_blocks(content)
         total_embeds += len(embed_blocks)
         rendered = rewrite_links(content)
+        rendered = make_rust_blocks_editable(rendered)
         for token, block_md in embed_blocks.items():
             rendered = rendered.replace(token, block_md)
         if filename == "README.md" and FLOW_DEMO_MARKER in rendered:
