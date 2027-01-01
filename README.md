@@ -108,7 +108,33 @@ cd /path/to/tinyasr-dictation
 
 ---
 
-## 5. GitHub Pages の更新手順（運用メモ）
+## 5. Applications から起動（`.app` バンドル化・Step 1）
+
+メニューバー UI なしの最小 `.app` バンドル（`LSUIElement = true`・モデル同梱・固定署名・`NSMicrophoneUsageDescription` 付き）を作成して `/Applications/tinyasr-dictation.app` に配置できます。
+
+```zsh
+cd /path/to/tinyasr-dictation
+./scripts/package-app.sh --install
+```
+
+- **初回権限設定**：`システム設定` → `プライバシーとセキュリティ` → `アクセシビリティ`（macOS 27 では「デバイスの制御とデータへのアクセス」）へ `/Applications/tinyasr-dictation.app` を追加して **ON** にします（マイク権限は初回 `Fn` 押下時に許可）。
+- **ログ確認**（非ターミナル起動時は自動でファイル追記）：
+
+  ```zsh
+  tail -f ~/Library/Logs/tinyasr-dictation.log
+  ```
+
+- **停止方法**（Step 1 はメニューバーアイコン未実装のため）：
+
+  ```zsh
+  pkill -x tinyasr-dictation
+  ```
+
+> ※ `.app` からの実起動・マイク許可ダイアログ・`Fn` キー入力・`Cmd+V` 自動貼り付けは **未確認** です。
+
+---
+
+## 6. GitHub Pages の更新手順（運用メモ）
 
 公開 URL: [https://shunos-io.github.io/tinyasr-dictation/](https://shunos-io.github.io/tinyasr-dictation/)
 

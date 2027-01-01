@@ -1,4 +1,5 @@
 /target/
+/dist/
 /.pages-build/
 /models/*.tzf
 /models/*.onnx

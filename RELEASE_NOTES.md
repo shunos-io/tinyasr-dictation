@@ -4,6 +4,22 @@
 
 ---
 
+## 2027-01-01 (v0.1.32)
+
+### 追加
+
+- [scripts/package-app.sh](./scripts/package-app.sh)：`dist/tinyasr-dictation.app`（`--install` で `/Applications/tinyasr-dictation.app` へ配置）を組み立て・固定署名するスクリプトを追加（`LSUIElement = true`、`NSMicrophoneUsageDescription`、`Contents/Resources/models/` 同梱）。
+- [src/main.rs](./src/main.rs)：`default_asset_path()` に `.app/Contents/Resources/models/` 探索を追加し、非 TTY 起動時（Finder / Applications 起動）にログおよびエラーを `~/Library/Logs/tinyasr-dictation.log` へ追記する処理を追加。
+- [.gitignore](./.gitignore)：`/dist/` を追加。
+- [README.md](./README.md)：「5. Applications から起動（`.app` バンドル化・Step 1）」を追加（Pages 運用メモを `6.` に変更）。
+- [docs/rust-study/](./docs/rust-study/)：`src/main.rs` の行番号変更に合わせて学習章・スニペット・`flow-demo` のソース参照リンクを更新。
+
+### 未確認事項
+
+- `/Applications/tinyasr-dictation.app` からの実起動・マイク許可ダイアログ・`Fn` キー入力・`Cmd+V` 自動貼り付け・M1 2020 実機計測は引き続き **未確認**。
+
+---
+
 ## 2027-01-01 (v0.1.31)
 
 ### 追加

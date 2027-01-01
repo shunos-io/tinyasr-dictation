@@ -42,11 +42,11 @@ enum AudioCmd {
 
 ## 4. `main.rs` 側のスレッド構成
 
-参照: [src/main.rs (L213-L281)](../../src/main.rs#L213-L281)
+参照: [src/main.rs (L227-L297)](../../src/main.rs#L227-L297)
 
-- **メインスレッド**：`run_fn_key_listener(tx)`（[src/main.rs#L280](../../src/main.rs#L280)）が `CFRunLoopRun()` でブロックして `Fn` キーイベントを待ち続け、`HotkeyEvent` を `tx` へ流す。
-- **認識ワーカー**：`thread::spawn(move || { ... while let Ok(ev) = rx.recv() { ... } })`（[src/main.rs#L223-L278](../../src/main.rs#L223-L278)）が `models` や `recorder` の所有権を受け取り、録音制御・推論・貼り付けを担当。
-- `let context_refs: Vec<&str> = context_owned.iter().map(String::as_str).collect();`（[src/main.rs#L224](../../src/main.rs#L224)）：`Vec<String>` から借用スライス `&[&str]` の配列を作る定番イディオム。
+- **メインスレッド**：`run_fn_key_listener(tx)`（[src/main.rs#L296](../../src/main.rs#L296)）が `CFRunLoopRun()` でブロックして `Fn` キーイベントを待ち続け、`HotkeyEvent` を `tx` へ流す。
+- **認識ワーカー**：`thread::spawn(move || { ... while let Ok(ev) = rx.recv() { ... } })`（[src/main.rs#L236-L294](../../src/main.rs#L236-L294)）が `models` や `recorder` の所有権を受け取り、録音制御・推論・貼り付けを担当。
+- `let context_refs: Vec<&str> = context_owned.iter().map(String::as_str).collect();`（[src/main.rs#L237](../../src/main.rs#L237)）：`Vec<String>` から借用スライス `&[&str]` の配列を作る定番イディオム。
 
 ---
 

@@ -2,7 +2,8 @@ mod audio;
 mod macos;
 
 use std::env;
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::thread;
@@ -38,10 +39,14 @@ fn default_asset_path(filename: &str) -> PathBuf {
             return custom;
         }
     }
-    for candidate in [cwd_local, manifest_rel.clone()] {
-        if candidate.exists() {
-            return candidate;
-        }
+    if cwd_local.exists() {
+        return cwd_local;
+    }
+    if let Some(bundle_path) = bundle_asset_path(filename) {
+        return bundle_path;
+    }
+    if manifest_rel.exists() {
+        return manifest_rel;
     }
     manifest_rel
 }
@@ -161,6 +166,16 @@ fn transcribe_pcm(
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    match run_app() {
+        Ok(()) => Ok(()),
+        Err(err) => {
+            log_err(&format!("[error] {err}"));
+            Err(err)
+        }
+    }
+}
+
+fn run_app() -> Result<(), Box<dyn std::error::Error>> {
     let cfg = parse_args().map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
 
     if cfg.check_permissions {
@@ -196,20 +211,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Validate selected language upfront instead of waiting until the first Fn key press.
     let _ = Transcription::new(&models, &cfg.lang, cfg.beam)
         .map_err(|e| format!("invalid --lang '{}': {e}", cfg.lang))?;
-    println!("[ready] tinyasr v{} | load={load_ms:.1} ms", tinyasr::version());
-    println!("[ready] model={} | langs={langs:?} | selected={}", cfg.model.display(), cfg.lang);
-    println!(
+    log_out(&format!("[ready] tinyasr v{} | load={load_ms:.1} ms", tinyasr::version()));
+    log_out(&format!("[ready] model={} | langs={langs:?} | selected={}", cfg.model.display(), cfg.lang));
+    log_out(&format!(
         "[ready] threads={} | beam={} | min_ms={} | paste={} | context_phrases={}",
         cfg.threads,
         cfg.beam,
         cfg.min_ms,
         !cfg.no_paste,
         cfg.context_phrases.len()
-    );
-    println!("[ready] Hold Fn to record, release to transcribe. Press Ctrl+C to quit.");
-    println!(
-        "[hint] Set System Settings > Keyboard > 'Press 🌐 key to' to 'Do Nothing' to avoid conflicts."
-    );
+    ));
+    log_out("[ready] Hold Fn to record, release to transcribe. Press Ctrl+C to quit.");
+    log_out("[hint] Set System Settings > Keyboard > 'Press 🌐 key to' to 'Do Nothing' to avoid conflicts.");
 
     let (tx, rx) = mpsc::channel::<HotkeyEvent>();
     let recorder = AudioRecorder::spawn();
@@ -231,7 +244,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         continue;
                     }
                     is_recording = true;
-                    eprintln!("[rec] start (Fn down)");
+                    log_err("[rec] start (Fn down)");
                     recorder.start();
                 }
                 HotkeyEvent::FnUp => {
@@ -242,13 +255,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let pcm = match recorder.stop() {
                         Ok(data) => data,
                         Err(err) => {
-                            eprintln!("[rec] error: {err}");
+                            log_err(&format!("[rec] error: {err}"));
                             continue;
                         }
                     };
                     let dur_s = pcm.len() as f64 / SAMPLE_RATE as f64;
                     if pcm.len() < min_samples {
-                        eprintln!("[rec] skipped (too short: {dur_s:.2}s < {:.2}s)", cfg.min_ms as f64 / 1000.0);
+                        log_err(&format!(
+                            "[rec] skipped (too short: {dur_s:.2}s < {:.2}s)",
+                            cfg.min_ms as f64 / 1000.0
+                        ));
                         continue;
                     }
 
@@ -258,18 +274,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             let ms = t_asr.elapsed().as_secs_f64() * 1000.0;
                             let x_rt = if ms > 0.0 { dur_s / (ms / 1000.0) } else { 0.0 };
                             if text.is_empty() {
-                                eprintln!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) <no speech>");
+                                log_err(&format!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) <no speech>"));
                                 continue;
                             }
-                            println!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) {text}");
+                            log_out(&format!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) {text}"));
                             if !no_paste {
                                 if let Err(err) = paste_text(&text, restore_delay) {
-                                    eprintln!("[paste] failed: {err}");
+                                    log_err(&format!("[paste] failed: {err}"));
                                 }
                             }
                         }
                         Err(err) => {
-                            eprintln!("[asr] error: {err}");
+                            log_err(&format!("[asr] error: {err}"));
                         }
                     }
                 }
@@ -279,4 +295,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     run_fn_key_listener(tx)?;
     Ok(())
+}
+
+fn bundle_asset_path(filename: &str) -> Option<PathBuf> {
+    let exe = env::current_exe().ok()?;
+    let macos_dir = exe.parent()?;
+    let contents_dir = macos_dir.parent()?;
+    let candidate = contents_dir.join("Resources").join("models").join(filename);
+    candidate.exists().then_some(candidate)
+}
+
+fn app_log_path() -> Option<PathBuf> {
+    let home = env::var_os("HOME")?;
+    Some(PathBuf::from(home).join("Library/Logs/tinyasr-dictation.log"))
+}
+
+fn append_app_log(line: &str) {
+    // Only write to ~/Library/Logs when not attached to an interactive terminal (.app launch).
+    if std::io::stdout().is_terminal() && std::io::stderr().is_terminal() {
+        return;
+    }
+    let Some(path) = app_log_path() else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
+        let _ = writeln!(f, "{line}");
+    }
+}
+
+fn log_out(line: &str) {
+    println!("{line}");
+    append_app_log(line);
+}
+
+fn log_err(line: &str) {
+    eprintln!("{line}");
+    append_app_log(line);
 }
