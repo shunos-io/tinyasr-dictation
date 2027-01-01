@@ -127,7 +127,10 @@ cd /path/to/tinyasr-dictation
   tail -f ~/Library/Logs/tinyasr-dictation.log
   ```
 
-> ※ メニューバーからの手動言語切替・日本語（`ja.tzf`）／英語（`en-es-it-pt.tzf`）の実機認識精度・`tinypar.tpar` との併用・`Cmd+V` 自動貼り付け・M1 2020 実機計測は **未確認** です。
+> [!NOTE]
+> **既知の OS 側表示挙動（macOS 27.2.1 / `26B131`）**：`Fn` を離してマイク入力を終了する際、macOS の `ControlCenter` がオレンジ色インジケータ（マイク表示）をフェードアウトさせる瞬間に、一瞬だけ同じオレンジピルがカメラアイコンへ切り替わって消えることがあります（Apple 標準のボイスメモでも同様に再現、`killall ControlCenter` 後も再現）。本アプリにはカメラ権限（`NSCameraUsageDescription`）およびカメラ API の使用は一切なく、`ControlCenter` の記録もマイク（`mic:com.tinyasr.dictation`）のみです。
+
+※ `v0.1.37`–`v0.1.38` 変更後の実機 `Fn` 入力・手動言語切替・英語（`en-es-it-pt.tzf`）の実機認識精度・`Cmd+V` 自動貼り付け・M1 2020 実機計測は **未確認** です。
 
 ---
 
