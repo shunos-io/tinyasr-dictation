@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.29)
+
+### 変更
+
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)・[docs/rust-study/assets/custom.css](./docs/rust-study/assets/custom.css)：サイドバー目次から `第0章:`〜`第6章:` の接頭辞を削除し、不要になった `docs/rust-study/assets/toc-format.js` と `.toc-chap` / `.toc-sub` スタイルを整理（`Hello, world!` 配下スニペットのインデントは `1.1em` に調整）。
+
+---
+
 ## 2027-01-01 (v0.1.28)
 
 ### 修正
