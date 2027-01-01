@@ -27,7 +27,7 @@ struct LangPreset {
     lang: &'static str,
 }
 
-const LANG_PRESETS: [LangPreset; 4] = [
+const LANG_PRESETS: &[LangPreset] = &[
     LangPreset {
         id: "zh-Hans",
         title: "中国語（簡体字）",
@@ -79,26 +79,22 @@ struct Config {
 }
 
 fn default_asset_path(filename: &str) -> PathBuf {
-    let manifest_rel = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("models")
-        .join(filename);
-    let cwd_local = PathBuf::from("models").join(filename);
     if let Ok(custom_dir) = env::var("TINYASR_MODELS_DIR") {
         let custom = PathBuf::from(custom_dir).join(filename);
         if custom.exists() {
             return custom;
         }
     }
+    let cwd_local = PathBuf::from("models").join(filename);
     if cwd_local.exists() {
         return cwd_local;
     }
     if let Some(bundle_path) = bundle_asset_path(filename) {
         return bundle_path;
     }
-    if manifest_rel.exists() {
-        return manifest_rel;
-    }
-    manifest_rel
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("models")
+        .join(filename)
 }
 
 fn parse_args() -> Result<Config, String> {
@@ -233,29 +229,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
-fn build_lang_menu_items() -> [LangMenuItem; 4] {
-    std::array::from_fn(|i| {
-        let p = &LANG_PRESETS[i];
-        LangMenuItem {
+fn build_lang_menu_items() -> Vec<LangMenuItem> {
+    LANG_PRESETS
+        .iter()
+        .map(|p| LangMenuItem {
             title: p.title,
             short_tag: p.short_tag,
             available: default_asset_path(p.model_file).exists(),
-        }
-    })
+        })
+        .collect()
 }
 
 fn run_app() -> Result<(), Box<dyn std::error::Error>> {
     let mut cfg =
         parse_args().map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
 
-    if !cfg.explicit_model_or_lang {
-        if let Some(saved_idx) = load_saved_lang_idx() {
-            let p = &LANG_PRESETS[saved_idx];
-            let saved_model = default_asset_path(p.model_file);
-            if saved_model.exists() {
-                cfg.model = saved_model;
-                cfg.lang = p.lang.to_string();
-            }
+    if !cfg.explicit_model_or_lang
+        && let Some(saved_idx) = load_saved_lang_idx()
+    {
+        let p = &LANG_PRESETS[saved_idx];
+        let saved_model = default_asset_path(p.model_file);
+        if saved_model.exists() {
+            cfg.model = saved_model;
+            cfg.lang = p.lang.to_string();
         }
     }
 
@@ -303,16 +299,8 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
     log_out("[ready] Hold Fn to record, release to transcribe. Press Ctrl+C to quit.");
     log_out("[hint] Set System Settings > Keyboard > 'Press 🌐 key to' to 'Do Nothing' to avoid conflicts.");
 
-    let (hk_tx, hk_rx) = mpsc::channel::<HotkeyEvent>();
     let (wk_tx, wk_rx) = mpsc::channel::<WorkerEvent>();
     let wk_tx_hk = wk_tx.clone();
-    thread::spawn(move || {
-        while let Ok(ev) = hk_rx.recv() {
-            if wk_tx_hk.send(WorkerEvent::Hotkey(ev)).is_err() {
-                break;
-            }
-        }
-    });
 
     let recorder = AudioRecorder::spawn();
     let min_samples = (SAMPLE_RATE as u64 * cfg.min_ms / 1000) as usize;
@@ -344,12 +332,12 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                     if target_model == active_model {
                         lang = preset.lang.to_string();
                         save_lang_id(preset.id);
-                        menubar::set_active_lang(idx);
+                        menubar::set_active_lang_and_state(idx, STATE_IDLE);
                         log_out(&format!("[lang] selected={} (same model, 0 ms)", preset.lang));
                         continue;
                     }
                     menubar::set_state(STATE_LOADING);
-                    match load_asr_models(
+                    let switched = match load_asr_models(
                         &target_model,
                         &vad_path,
                         para_path.as_deref(),
@@ -363,18 +351,23 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                             active_model = target_model.clone();
                             lang = preset.lang.to_string();
                             save_lang_id(preset.id);
-                            menubar::set_active_lang(idx);
                             log_out(&format!(
                                 "[lang] switched | model={} | langs={new_langs:?} | selected={} | load={ms:.1} ms",
                                 target_model.display(),
                                 preset.lang
                             ));
+                            true
                         }
                         Err(err) => {
                             log_err(&format!("[lang] switch failed: {err}"));
+                            false
                         }
+                    };
+                    if switched {
+                        menubar::set_active_lang_and_state(idx, STATE_IDLE);
+                    } else {
+                        menubar::set_state(STATE_IDLE);
                     }
-                    menubar::set_state(STATE_IDLE);
                 }
                 WorkerEvent::Hotkey(HotkeyEvent::FnDown) => {
                     if is_recording {
@@ -420,10 +413,10 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                                 continue;
                             }
                             log_out(&format!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) {text}"));
-                            if !no_paste {
-                                if let Err(err) = paste_text(&text, restore_delay) {
-                                    log_err(&format!("[paste] failed: {err}"));
-                                }
+                            if !no_paste
+                                && let Err(err) = paste_text(&text, restore_delay)
+                            {
+                                log_err(&format!("[paste] failed: {err}"));
                             }
                         }
                         Err(err) => {
@@ -436,7 +429,9 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
 
-    let _tap_guard = install_fn_key_listener(hk_tx)?;
+    let _tap_guard = install_fn_key_listener(move |ev| {
+        let _ = wk_tx_hk.send(WorkerEvent::Hotkey(ev));
+    })?;
     menubar::run_menu_bar(STATE_IDLE, &menu_items, initial_lang_idx, move |idx| {
         let _ = wk_tx.send(WorkerEvent::SwitchLang(idx));
     });
@@ -454,10 +449,10 @@ fn load_asr_models(
     let t_load = Instant::now();
     let mut models = Models::load_file(model_path, vad_path)
         .map_err(|e| format!("Models::load_file failed: {e} (run ./scripts/fetch-models.sh if models are missing)"))?;
-    if let Some(pp) = para_path {
-        if let Err(err) = models.set_para_file(Some(pp)) {
-            log_err(&format!("[warn] Models::set_para_file skipped for {}: {err}", model_path.display()));
-        }
+    if let Some(pp) = para_path
+        && let Err(err) = models.set_para_file(Some(pp))
+    {
+        log_err(&format!("[warn] Models::set_para_file skipped for {}: {err}", model_path.display()));
     }
     models.set_threads(threads);
     // Validate selected language upfront instead of waiting until the first Fn key press.
@@ -477,13 +472,17 @@ fn load_saved_lang_idx() -> Option<usize> {
     LANG_PRESETS.iter().position(|p| p.id == trimmed)
 }
 
+pub(crate) fn ensure_parent_dir(path: &Path) {
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+}
+
 fn save_lang_id(id: &str) {
     let Some(path) = lang_pref_path() else {
         return;
     };
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
+    ensure_parent_dir(&path);
     let _ = fs::write(path, id);
 }
 
@@ -508,9 +507,7 @@ fn append_app_log(line: &str) {
     let Some(path) = app_log_path() else {
         return;
     };
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
+    ensure_parent_dir(&path);
     if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = writeln!(f, "{line}");
     }

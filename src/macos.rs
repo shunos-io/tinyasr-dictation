@@ -2,7 +2,6 @@ use std::ffi::c_void;
 use std::io::Write;
 use std::process::{Command, Stdio};
 use std::ptr;
-use std::sync::mpsc::Sender;
 use std::thread;
 use std::time::Duration;
 
@@ -86,12 +85,13 @@ unsafe extern "C" {
     ) -> CFRunLoopSourceRef;
     fn CFRunLoopGetCurrent() -> CFRunLoopRef;
     fn CFRunLoopAddSource(rl: CFRunLoopRef, source: CFRunLoopSourceRef, mode: CFStringRef);
-    fn CFRunLoopRun();
     fn CFRelease(cf: *const c_void);
 }
 
+type HotkeyCallback = Box<dyn FnMut(HotkeyEvent)>;
+
 struct TapContext {
-    tx: Sender<HotkeyEvent>,
+    on_event: HotkeyCallback,
     fn_down: bool,
     tap: CFMachPortRef,
 }
@@ -135,10 +135,10 @@ extern "C" fn event_tap_callback(
 
     if !ctx.fn_down && now_fn && !other_mods {
         ctx.fn_down = true;
-        let _ = ctx.tx.send(HotkeyEvent::FnDown);
+        (ctx.on_event)(HotkeyEvent::FnDown);
     } else if ctx.fn_down && !now_fn {
         ctx.fn_down = false;
-        let _ = ctx.tx.send(HotkeyEvent::FnUp);
+        (ctx.on_event)(HotkeyEvent::FnUp);
     }
 
     event
@@ -165,9 +165,12 @@ impl Drop for FnKeyTapGuard {
 }
 
 /// Attaches a listen-only `CGEventTap` for the Fn (Globe) key to the current thread's RunLoop.
-pub fn install_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<FnKeyTapGuard, String> {
+pub fn install_fn_key_listener<F>(on_event: F) -> Result<FnKeyTapGuard, String>
+where
+    F: FnMut(HotkeyEvent) + 'static,
+{
     let mut ctx = Box::new(TapContext {
-        tx,
+        on_event: Box::new(on_event),
         fn_down: false,
         tap: ptr::null_mut(),
     });
@@ -209,14 +212,6 @@ pub fn install_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<FnKeyTapGuard,
         tap,
         source,
     })
-}
-
-/// Blocks the current thread running a listen-only `CGEventTap` for the Fn (Globe) key.
-#[allow(dead_code)]
-pub fn run_fn_key_listener(tx: Sender<HotkeyEvent>) -> Result<(), String> {
-    let _guard = install_fn_key_listener(tx)?;
-    unsafe { CFRunLoopRun() };
-    Ok(())
 }
 
 fn read_pasteboard_text_bytes() -> Option<Vec<u8>> {

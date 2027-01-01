@@ -67,7 +67,7 @@ fn main() {
 
 ## `tinyasr-dictation` での実例
 
-- `para: Option<PathBuf>` と `parse_args()` の `?` / `.ok_or()` / `.map_err()`：[src/main.rs#L104-L193](../../../src/main.rs#L104-L193)（解説：[第2章](../02-cli-and-errors.md)）
-- `main()` の戻り値 `Result<(), Box<dyn std::error::Error>>`：[src/main.rs#L226-L287](../../../src/main.rs#L226-L287)（解説：[第2章](../02-cli-and-errors.md)）
+- `para: Option<PathBuf>` と `parse_args()` の `?` / `.ok_or()` / `.map_err()`：[src/main.rs#L100-L189](../../../src/main.rs#L100-L189)（解説：[第2章](../02-cli-and-errors.md)）
+- `main()` の戻り値 `Result<(), Box<dyn std::error::Error>>`：[src/main.rs#L222-L283](../../../src/main.rs#L222-L283)（解説：[第2章](../02-cli-and-errors.md)）
 
 前：[impl（メソッド・Drop）](./impl-and-methods.md) / 戻る：[第0章](../00-hello-world.md)

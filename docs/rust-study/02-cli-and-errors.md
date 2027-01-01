@@ -59,24 +59,24 @@ fn main() {
 
 ## 2. `env!` マクロとパス解決
 
-参照: [src/main.rs (L81-L102)](../../src/main.rs#L81-L102)
+参照: [src/main.rs (L81-L98)](../../src/main.rs#L81-L98)
 
-- `env!("CARGO_MANIFEST_DIR")`（[src/main.rs#L82](../../src/main.rs#L82)）：**コンパイル時** に `Cargo.toml` のあるディレクトリパスを埋め込むマクロ。
-- `env::var("TINYASR_MODELS_DIR")`（[src/main.rs#L86](../../src/main.rs#L86)）：環境変数が指定されていれば優先探索する。
-- `bundle_asset_path(filename)`（[src/main.rs#L95](../../src/main.rs#L95)）：`.app` バンドル内（`Contents/Resources/models/`）にモデルが同梱されていれば優先して返す。
+- `env!("CARGO_MANIFEST_DIR")`（[src/main.rs#L95](../../src/main.rs#L95)）：**コンパイル時** に `Cargo.toml` のあるディレクトリパスを埋め込むマクロ。
+- `env::var("TINYASR_MODELS_DIR")`（[src/main.rs#L82](../../src/main.rs#L82)）：環境変数が指定されていれば優先探索する。
+- `bundle_asset_path(filename)`（[src/main.rs#L92](../../src/main.rs#L92)）：`.app` バンドル内（`Contents/Resources/models/`）にモデルが同梱されていれば優先して返す。
 
 ---
 
 ## 3. 手書き CLI パースと `Result` / `?`
 
-参照: [src/main.rs (L104-L193)](../../src/main.rs#L104-L193)
+参照: [src/main.rs (L100-L189)](../../src/main.rs#L100-L189)
 
-- `env::args().skip(1)`（[src/main.rs#L105](../../src/main.rs#L105)）：先頭は実行ファイル名なので `.skip(1)` で読み飛ばす。
-- `let mut para: Option<PathBuf> = Some(...).filter(|p| p.exists());`（[src/main.rs#L108](../../src/main.rs#L108)）：`Option::filter` で「存在しないなら `None`」を 1 行で表現。
-- `args.next().ok_or("--model requires a path")?`（[src/main.rs#L122](../../src/main.rs#L122)）：
+- `env::args().skip(1)`（[src/main.rs#L101](../../src/main.rs#L101)）：先頭は実行ファイル名なので `.skip(1)` で読み飛ばす。
+- `let mut para: Option<PathBuf> = Some(...).filter(|p| p.exists());`（[src/main.rs#L104](../../src/main.rs#L104)）：`Option::filter` で「存在しないなら `None`」を 1 行で表現。
+- `args.next().ok_or("--model requires a path")?`（[src/main.rs#L118](../../src/main.rs#L118)）：
   - `Option` → `Result` に変換（`.ok_or(...)`）し、`?` でエラーなら即 `return Err(...)`。
-- `map_err(|_| format!(...))?`（[src/main.rs#L134](../../src/main.rs#L134)）：標準の `ParseIntError` を分かりやすい `String` エラーメッセージに変換。
-- 末尾の `Ok(Config { ... })`（[src/main.rs#L179-L192](../../src/main.rs#L179-L192)）：Rust では **セミコロンなしの最後の式** が戻り値になる（また変数名とフィールド名が同じときは省略記法 `model,` が使える）。
+- `map_err(|_| format!(...))?`（[src/main.rs#L130](../../src/main.rs#L130)）：標準の `ParseIntError` を分かりやすい `String` エラーメッセージに変換。
+- 末尾の `Ok(Config { ... })`（[src/main.rs#L175-L188](../../src/main.rs#L175-L188)）：Rust では **セミコロンなしの最後の式** が戻り値になる（また変数名とフィールド名が同じときは省略記法 `model,` が使える）。
 
 > 関連スニペット：[Option・Result・? 演算子](./snippets/option-result.md)
 
@@ -84,23 +84,23 @@ fn main() {
 
 ## 4. 文字列連結と借用（`&[Word]` / `&str`）
 
-参照: [src/main.rs (L195-L224)](../../src/main.rs#L195-L224)
+参照: [src/main.rs (L191-L220)](../../src/main.rs#L191-L220)
 
-- `format_words(words: &[Word]) -> String`（[src/main.rs#L195](../../src/main.rs#L195)）：
+- `format_words(words: &[Word]) -> String`（[src/main.rs#L191](../../src/main.rs#L191)）：
   - `Vec<Word>` ではなく **スライス `&[Word]`** で受け取ると、配列・`Vec`・部分配列どれでも所有権を奪わず渡せる。
-  - `words.iter().enumerate()`（[src/main.rs#L197](../../src/main.rs#L197)）で `(インデックス, 要素への参照)` を取得。
-- `transcribe_pcm`（[src/main.rs#L206-L224](../../src/main.rs#L206-L224)）：
+  - `words.iter().enumerate()`（[src/main.rs#L193](../../src/main.rs#L193)）で `(インデックス, 要素への参照)` を取得。
+- `transcribe_pcm`（[src/main.rs#L202-L220](../../src/main.rs#L202-L220)）：
   - `context_phrases: &[&str]` と `pcm: &[f32]` もすべて借用（コピーゼロで渡せる）。
-  - `for piece in tr`（[src/main.rs#L220](../../src/main.rs#L220)）：`Transcription` が `Iterator` を実装しているため `for` ループでそのまま回せる。
+  - `for piece in tr`（[src/main.rs#L216](../../src/main.rs#L216)）：`Transcription` が `Iterator` を実装しているため `for` ループでそのまま回せる。
 
 ---
 
 ## 5. `main` の戻り値 `Result<(), Box<dyn std::error::Error>>`
 
-参照: [src/main.rs (L226-L287)](../../src/main.rs#L226-L287)
+参照: [src/main.rs (L222-L283)](../../src/main.rs#L222-L283)
 
 - `Box<dyn std::error::Error>` を返すと、`std::io::Error` や `String`（`.into()` 経由）など異なるエラー型を同じ `main` / `run_app` 内で `?` で扱える。
-- `parse_args().map_err(|e| std::io::Error::new(...))?`（[src/main.rs#L249](../../src/main.rs#L249)）で `InvalidInput` として返している。
+- `parse_args().map_err(|e| std::io::Error::new(...))?`（[src/main.rs#L245](../../src/main.rs#L245)）で `InvalidInput` として返している。
 
 ---
 

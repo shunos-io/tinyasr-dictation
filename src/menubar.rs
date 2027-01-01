@@ -1,11 +1,11 @@
 use std::ffi::{CString, c_char, c_void};
-use std::fs::{self, OpenOptions};
+use std::fs::OpenOptions;
 use std::process::Command;
 use std::ptr;
 use std::sync::atomic::{AtomicPtr, AtomicU8, AtomicUsize, Ordering};
 use std::sync::{Mutex, Once, OnceLock};
 
-use crate::app_log_path;
+use crate::{app_log_path, ensure_parent_dir};
 
 type Id = *mut c_void;
 type Sel = *mut c_void;
@@ -31,18 +31,15 @@ pub struct LangMenuItem {
     pub available: bool,
 }
 
+type SelectLangCallback = Box<dyn FnMut(usize) + Send + 'static>;
+
 static CURRENT_STATE: AtomicU8 = AtomicU8::new(STATE_IDLE);
 static ACTIVE_LANG_IDX: AtomicUsize = AtomicUsize::new(0);
 static STATUS_BUTTON: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 static STATUS_ITEM_LABEL: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
-static LANG_MENU_ITEMS: [AtomicPtr<c_void>; 4] = [
-    AtomicPtr::new(ptr::null_mut()),
-    AtomicPtr::new(ptr::null_mut()),
-    AtomicPtr::new(ptr::null_mut()),
-    AtomicPtr::new(ptr::null_mut()),
-];
-static LANG_SHORT_TAGS: OnceLock<[&'static str; 4]> = OnceLock::new();
-static ON_SELECT_LANG: OnceLock<Mutex<Box<dyn FnMut(usize) + Send + 'static>>> = OnceLock::new();
+static LANG_MENU_ITEMS: OnceLock<Vec<AtomicPtr<c_void>>> = OnceLock::new();
+static LANG_SHORT_TAGS: OnceLock<Vec<&'static str>> = OnceLock::new();
+static ON_SELECT_LANG: OnceLock<Mutex<SelectLangCallback>> = OnceLock::new();
 static REGISTER_TARGET: Once = Once::new();
 
 #[link(name = "Foundation", kind = "framework")]
@@ -192,18 +189,16 @@ extern "C" fn on_select_lang(_this: Id, _cmd: Sel, sender: Id) {
     if tag < 0 {
         return;
     }
-    if let Some(cb) = ON_SELECT_LANG.get() {
-        if let Ok(mut guard) = cb.lock() {
-            guard(tag as usize);
-        }
+    if let Some(cb) = ON_SELECT_LANG.get()
+        && let Ok(mut guard) = cb.lock()
+    {
+        guard(tag as usize);
     }
 }
 
 extern "C" fn on_open_log(_this: Id, _cmd: Sel, _sender: Id) {
     if let Some(path) = app_log_path() {
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
+        ensure_parent_dir(&path);
         if !path.exists() {
             let _ = OpenOptions::new().create(true).append(true).open(&path);
         }
@@ -275,21 +270,7 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
         return;
     }
 
-    let short_tag = LANG_SHORT_TAGS
-        .get()
-        .and_then(|tags| tags.get(active_idx).copied())
-        .unwrap_or("");
-    let idle_btn_title = if short_tag.is_empty() {
-        String::new()
-    } else {
-        format!(" {short_tag}")
-    };
-    let idle_pos = if idle_btn_title.is_empty() {
-        NS_IMAGE_ONLY
-    } else {
-        NS_IMAGE_LEFT
-    };
-
+    let idle_title: String;
     let (symbol, fallback_title, btn_title, img_pos, label, tooltip) = match state {
         STATE_RECORDING => (
             "mic.fill",
@@ -323,14 +304,30 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
             "状態: アクセシビリティ権限が必要です",
             "TinyASR Dictation — 権限が必要です",
         ),
-        _ => (
-            "mic",
-            if short_tag.is_empty() { "ASR" } else { short_tag },
-            idle_btn_title.as_str(),
-            idle_pos,
-            "状態: 待機中（Fn 長押しで録音）",
-            "TinyASR Dictation — 待機中",
-        ),
+        _ => {
+            let short_tag = LANG_SHORT_TAGS
+                .get()
+                .and_then(|tags| tags.get(active_idx).copied())
+                .unwrap_or("");
+            idle_title = if short_tag.is_empty() {
+                String::new()
+            } else {
+                format!(" {short_tag}")
+            };
+            let pos = if idle_title.is_empty() {
+                NS_IMAGE_ONLY
+            } else {
+                NS_IMAGE_LEFT
+            };
+            (
+                "mic",
+                if short_tag.is_empty() { "ASR" } else { short_tag },
+                idle_title.as_str(),
+                pos,
+                "状態: 待機中（Fn 長押しで録音）",
+                "TinyASR Dictation — 待機中",
+            )
+        }
     };
 
     unsafe {
@@ -346,15 +343,17 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
         msg_void1(button, sel("setToolTip:"), nsstring(tooltip));
         msg_void1(status_item, sel("setTitle:"), nsstring(label));
 
-        for (i, slot) in LANG_MENU_ITEMS.iter().enumerate() {
-            let item = slot.load(Ordering::Relaxed);
-            if !item.is_null() {
-                let mark = if i == active_idx && state != STATE_NO_ACCESSIBILITY {
-                    NS_CONTROL_STATE_ON
-                } else {
-                    NS_CONTROL_STATE_OFF
-                };
-                msg_void_isize(item, sel("setState:"), mark);
+        if let Some(items) = LANG_MENU_ITEMS.get() {
+            for (i, slot) in items.iter().enumerate() {
+                let item = slot.load(Ordering::Relaxed);
+                if !item.is_null() {
+                    let mark = if i == active_idx && state != STATE_NO_ACCESSIBILITY {
+                        NS_CONTROL_STATE_ON
+                    } else {
+                        NS_CONTROL_STATE_OFF
+                    };
+                    msg_void_isize(item, sel("setState:"), mark);
+                }
             }
         }
     }
@@ -368,9 +367,10 @@ pub fn set_state(state: u8) {
     }
 }
 
-/// Updates the active language badge and menu checkmark from any thread.
-pub fn set_active_lang(idx: usize) {
+/// Atomically updates both active language and state with a single main-thread UI refresh.
+pub fn set_active_lang_and_state(idx: usize, state: u8) {
     ACTIVE_LANG_IDX.store(idx, Ordering::Relaxed);
+    CURRENT_STATE.store(state, Ordering::Relaxed);
     unsafe {
         dispatch_async_f(&_dispatch_main_q, ptr::null_mut(), apply_state_on_main);
     }
@@ -380,7 +380,7 @@ pub fn set_active_lang(idx: usize) {
 /// Must be called on the main thread; drives the same main `CFRunLoop` as `CGEventTap`.
 pub fn run_menu_bar<F>(
     initial_state: u8,
-    lang_items: &[LangMenuItem; 4],
+    lang_items: &[LangMenuItem],
     initial_lang_idx: usize,
     on_select: F,
 ) where
@@ -388,12 +388,7 @@ pub fn run_menu_bar<F>(
 {
     CURRENT_STATE.store(initial_state, Ordering::Relaxed);
     ACTIVE_LANG_IDX.store(initial_lang_idx, Ordering::Relaxed);
-    let _ = LANG_SHORT_TAGS.set([
-        lang_items[0].short_tag,
-        lang_items[1].short_tag,
-        lang_items[2].short_tag,
-        lang_items[3].short_tag,
-    ]);
+    let _ = LANG_SHORT_TAGS.set(lang_items.iter().map(|item| item.short_tag).collect());
     let _ = ON_SELECT_LANG.set(Mutex::new(Box::new(on_select)));
 
     unsafe {
@@ -429,6 +424,7 @@ pub fn run_menu_bar<F>(
         let sep0 = msg_id0(cls("NSMenuItem") as Id, sel("separatorItem"));
         msg_void1(menu, sel("addItem:"), sep0);
 
+        let mut menu_ptrs = Vec::with_capacity(lang_items.len());
         for (i, meta) in lang_items.iter().enumerate() {
             let label = if meta.available {
                 meta.title.to_string()
@@ -442,9 +438,10 @@ pub fn run_menu_bar<F>(
             };
             let item = make_menu_item(&label, action, target, "");
             msg_void_isize(item, sel("setTag:"), i as isize);
-            LANG_MENU_ITEMS[i].store(item, Ordering::Relaxed);
+            menu_ptrs.push(AtomicPtr::new(item));
             msg_void1(menu, sel("addItem:"), item);
         }
+        let _ = LANG_MENU_ITEMS.set(menu_ptrs);
 
         let sep1 = msg_id0(cls("NSMenuItem") as Id, sel("separatorItem"));
         msg_void1(menu, sel("addItem:"), sep1);

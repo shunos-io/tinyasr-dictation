@@ -42,11 +42,11 @@ enum AudioCmd {
 
 ## 4. `main.rs` 側のスレッド構成
 
-参照: [src/main.rs (L306-L444)](../../src/main.rs#L306-L444)
+参照: [src/main.rs (L302-L439)](../../src/main.rs#L302-L439)
 
-- **メインスレッド**：`install_fn_key_listener(hk_tx)`（[src/main.rs#L439](../../src/main.rs#L439)）をメイン RunLoop に接続したあと、`menubar::run_menu_bar(...)`（[src/main.rs#L440-L442](../../src/main.rs#L440-L442)）でメニューバーと `CGEventTap` の両方を駆動する。
-- **認識ワーカー**：`thread::spawn(move || { ... while let Ok(ev) = wk_rx.recv() { ... } })`（[src/main.rs#L328-L437](../../src/main.rs#L328-L437)）が `models` や `recorder` の所有権を受け取り、言語モデル切替・録音制御・推論・貼り付けを担当。
-- `let context_refs: Vec<&str> = context_owned.iter().map(String::as_str).collect();`（[src/main.rs#L329](../../src/main.rs#L329)）：`Vec<String>` から借用スライス `&[&str]` の配列を作る定番イディオム。
+- **メインスレッド**：`install_fn_key_listener(move |ev| { ... })`（[src/main.rs#L432-L434](../../src/main.rs#L432-L434)）をメイン RunLoop に接続したあと、`menubar::run_menu_bar(...)`（[src/main.rs#L435-L437](../../src/main.rs#L435-L437)）でメニューバーと `CGEventTap` の両方を駆動する。
+- **認識ワーカー**：`thread::spawn(move || { ... while let Ok(ev) = wk_rx.recv() { ... } })`（[src/main.rs#L316-L430](../../src/main.rs#L316-L430)）が `models` や `recorder` の所有権を受け取り、言語モデル切替・録音制御・推論・貼り付けを担当。
+- `let context_refs: Vec<&str> = context_owned.iter().map(String::as_str).collect();`（[src/main.rs#L317](../../src/main.rs#L317)）：`Vec<String>` から借用スライス `&[&str]` の配列を作る定番イディオム。
 
 ---
 

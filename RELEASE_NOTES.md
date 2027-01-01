@@ -4,6 +4,22 @@
 
 ---
 
+## 2027-01-01 (v0.1.37)
+
+### 整理・リファクタリング
+
+- [src/macos.rs](./src/macos.rs)：未使用だった `run_fn_key_listener()`（`#[allow(dead_code)]`）と `CFRunLoopRun()` FFI 宣言を削除し、`install_fn_key_listener()` をコールバック渡し（`FnMut(HotkeyEvent)`）へ変更（`listenOnly`・自動再有効化・`keycode == 63` は維持）。
+- [src/main.rs](./src/main.rs)：キーイベント中継スレッド・中継チャネル（`hk_tx` / `hk_rx`）を廃止し、`install_fn_key_listener` から直接 `WorkerEvent::Hotkey` を送信。`default_asset_path()` の `manifest_rel` を必要時のみ生成し、`ensure_parent_dir()` を共通化。
+- [src/menubar.rs](./src/menubar.rs)：`set_active_lang_and_state()` を追加して言語切替完了時の UI 更新を 1 回へ集約。`idle_title` を待機時のみ生成するよう変更し、言語配列長 `4` のハードコードをスライス / `Vec` 化。
+- `cargo clippy --no-deps --all-targets` の指摘（`type_complexity` 1 件・`collapsible_if` 4 件）を解消（`tinyasr-dictation` 側の警告ゼロ）。
+- [docs/rust-study/](./docs/rust-study/)：行番号シフトに合わせて `src/main.rs`・`src/macos.rs` の参照リンクを更新。
+
+### 未確認事項
+
+- コールバック化・UI 更新集約後の実機 `Fn` 入力・手動言語切替・`Cmd+V` 自動貼り付け・`ja.tzf` / `en-es-it-pt.tzf` 実機精度および `tinypar.tpar` 併用・M1 2020 計測は **未確認**。
+
+---
+
 ## 2027-01-01 (v0.1.36)
 
 ### 追加

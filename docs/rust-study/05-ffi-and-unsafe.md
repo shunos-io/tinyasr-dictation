@@ -6,11 +6,11 @@
 
 ## 1. フレームワークのリンクと `unsafe extern "C"`
 
-参照: [src/macos.rs (L52-L91)](../../src/macos.rs#L52-L91)
+参照: [src/macos.rs (L51-L90)](../../src/macos.rs#L51-L90)
 
-- `#[link(name = "CoreGraphics", kind = "framework")]`（[src/macos.rs#L57](../../src/macos.rs#L57)）：macOS 標準フレームワークへリンクする属性。
-- **`unsafe extern "C"`**（[src/macos.rs#L53](../../src/macos.rs#L53)、[L58](../../src/macos.rs#L58)、[L80](../../src/macos.rs#L80)）：Rust 2024 edition では、C 関数宣言ブロック自体に `unsafe` が必須になった。
-- `type CFMachPortRef = *mut c_void;`（[src/macos.rs#L38](../../src/macos.rs#L38)）：C の不透明ポインタ型を型エイリアスで分かりやすく表現。
+- `#[link(name = "CoreGraphics", kind = "framework")]`（[src/macos.rs#L56](../../src/macos.rs#L56)）：macOS 標準フレームワークへリンクする属性。
+- **`unsafe extern "C"`**（[src/macos.rs#L52](../../src/macos.rs#L52)、[L57](../../src/macos.rs#L57)、[L79](../../src/macos.rs#L79)）：Rust 2024 edition では、C 関数宣言ブロック自体に `unsafe` が必須になった。
+- `type CFMachPortRef = *mut c_void;`（[src/macos.rs#L37](../../src/macos.rs#L37)）：C の不透明ポインタ型を型エイリアスで分かりやすく表現。
 
 ---
 
@@ -30,10 +30,10 @@ pub fn is_accessibility_trusted() -> bool {
 
 ## 3. `CGEventTap` コールバックと `Box` → 生ポインタ
 
-参照: [src/macos.rs (L103-L220)](../../src/macos.rs#L103-L220)
+参照: [src/macos.rs (L103-L215)](../../src/macos.rs#L103-L215)
 
 - `extern "C" fn event_tap_callback(...)`（[src/macos.rs#L103](../../src/macos.rs#L103)）：C API から呼び返される関数は `extern "C"` 呼び出し規約が必須。
-- **`Box::new(TapContext { ... })`**（[src/macos.rs#L169-L173](../../src/macos.rs#L169-L173)）：
+- **`Box::new(TapContext { ... })`**（[src/macos.rs#L172-L176](../../src/macos.rs#L172-L176)）：
   - `ctx` をヒープに置いてアドレスを固定し、`(&mut *ctx as *mut TapContext) as *mut c_void` として `user_info` へ渡す。
   - `FnKeyTapGuard` が `menubar::run_menu_bar()` 終了まで生き続けるため、コールバック内の参照変換（[src/macos.rs#L112](../../src/macos.rs#L112)）が有効であり続ける。
 - **重要なドメイン知識**：
@@ -45,12 +45,12 @@ pub fn is_accessibility_trusted() -> bool {
 
 ## 4. `pbpaste` / `pbcopy` と `CGEventPost` による貼り付け
 
-参照: [src/macos.rs (L222-L290)](../../src/macos.rs#L222-L290)
+参照: [src/macos.rs (L217-L285)](../../src/macos.rs#L217-L285)
 
-- `Command::new("pbcopy").env("LC_CTYPE", "UTF-8").stdin(Stdio::piped()).spawn()`（[src/macos.rs#L235-L239](../../src/macos.rs#L235-L239)）：`.app` 起動時は `LANG` / `LC_CTYPE` が未設定になるため、`LC_CTYPE=UTF-8` を明示して UTF-8 バイト列のドロップを防ぎつつ、`stdin.write_all(bytes)` で渡す。
-- `if let Some(mut stdin) = child.stdin.take()`（[src/macos.rs#L240](../../src/macos.rs#L240)）：`stdin` ブロックを抜けると自動で `drop`（EOF 送信）され、直後の `child.wait()` がデッドロックしない。
-- `post_cmd_v()`（[src/macos.rs#L254-L277](../../src/macos.rs#L254-L277)）：`key_down` / `key_up` の両方を作成し、`Command` フラグを付けて `CGEventPost`（間に `10ms` 待機）、最後に必ず `CFRelease`。
-- `paste_text()`（[src/macos.rs#L280-L290](../../src/macos.rs#L280-L290)）：退避 → 書き込み → 20ms 待機 → `Cmd+V` → `restore_delay` 待機 → 復元。
+- `Command::new("pbcopy").env("LC_CTYPE", "UTF-8").stdin(Stdio::piped()).spawn()`（[src/macos.rs#L230-L234](../../src/macos.rs#L230-L234)）：`.app` 起動時は `LANG` / `LC_CTYPE` が未設定になるため、`LC_CTYPE=UTF-8` を明示して UTF-8 バイト列のドロップを防ぎつつ、`stdin.write_all(bytes)` で渡す。
+- `if let Some(mut stdin) = child.stdin.take()`（[src/macos.rs#L235](../../src/macos.rs#L235)）：`stdin` ブロックを抜けると自動で `drop`（EOF 送信）され、直後の `child.wait()` がデッドロックしない。
+- `post_cmd_v()`（[src/macos.rs#L249-L272](../../src/macos.rs#L249-L272)）：`key_down` / `key_up` の両方を作成し、`Command` フラグを付けて `CGEventPost`（間に `10ms` 待機）、最後に必ず `CFRelease`。
+- `paste_text()`（[src/macos.rs#L275-L285](../../src/macos.rs#L275-L285)）：退避 → 書き込み → 20ms 待機 → `Cmd+V` → `restore_delay` 待機 → 復元。
 
 ---
 

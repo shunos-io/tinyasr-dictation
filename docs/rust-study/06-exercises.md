@@ -27,7 +27,7 @@
 
 ## 課題 2（初級〜中級）: `String` エラーを独自 `enum` エラー型へ置き換える
 
-- **対象**: [src/main.rs (L104-L193)](../../src/main.rs#L104-L193)（慣れてきたら `audio.rs` / `macos.rs` も）
+- **対象**: [src/main.rs (L100-L189)](../../src/main.rs#L100-L189)（慣れてきたら `audio.rs` / `macos.rs` も）
 - **ゴール**: `enum AppError` を定義し、`std::fmt::Display` と `std::error::Error` を実装して `parse_args() -> Result<Config, AppError>` にする。
 - **学べる概念**: `enum`、トレイト実装、`?` 演算子、型安全なエラー設計。
 
@@ -35,7 +35,7 @@
 
 ## 課題 3（中級）: `CFRelease` 用の `Drop` ラッパー（RAII）を作る
 
-- **対象**: [src/macos.rs (L167-L190)](../../src/macos.rs#L168-L214) / [L225-L248](../../src/macos.rs#L254-L277)
+- **対象**: [src/macos.rs (L168-L215)](../../src/macos.rs#L168-L215) / [L249-L272](../../src/macos.rs#L249-L272)
 - **ゴール**: `struct CfGuard(*const c_void);` に `impl Drop`（非 null 時のみ `CFRelease`）を実装し、手動の `CFRelease` 呼び出しをなくす。
 - **学べる概念**: RAII、`Drop` トレイト、`unsafe` の安全なカプセル化。
 
@@ -43,7 +43,7 @@
 
 ## 課題 4（中級）: 録音スレッドのクリーン終了 ＋ 状態機械化 ＋ キャンセル
 
-- **対象**: [src/audio.rs (L17-L47)](../../src/audio.rs#L17-L47) / [src/main.rs (L328-L437)](../../src/main.rs#L328-L437)
+- **対象**: [src/audio.rs (L17-L47)](../../src/audio.rs#L17-L47) / [src/main.rs (L316-L430)](../../src/main.rs#L316-L430)
 - **ゴール**:
   1. `AudioRecorder` に `handle: Option<JoinHandle<()>>` を持たせ、`Drop` 時に `join()` する。
   2. `is_recording: bool` を `enum RecorderState { Idle, Recording }` に置き換える。
@@ -54,7 +54,7 @@
 
 ## 課題 5（上級）: クリップボード全タイプ退避・復元（実課題の解消）
 
-- **対象**: [src/macos.rs (L193-L261)](../../src/macos.rs#L222-L290) / 既知の制限: [RELEASE_NOTES.md](../../RELEASE_NOTES.md)
+- **対象**: [src/macos.rs (L217-L285)](../../src/macos.rs#L217-L285) / 既知の制限: [RELEASE_NOTES.md](../../RELEASE_NOTES.md)
 - **ゴール**: `pbpaste` / `pbcopy`（プレーンテキスト限定）を `NSPasteboard` による全タイプ退避・復元へ置き換え、画像やリッチテキストを壊さないようにする。
 - **学べる概念**: macOS フレームワーク連携、FFI、実用上の制約解決。
 
