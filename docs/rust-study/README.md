@@ -68,6 +68,7 @@ flowchart LR
 - [ ] [第8章: スレッド・mpsc・Arc<Mutex<T>>・Drop (RAII)](./08-concurrency-and-drop.md) — 所有権をスレッド間で安全に扱う設計、`AudioRecorder` のアクター風構造
 - [ ] [第9章: FFI・unsafe と macOS API 連携](./09-ffi-and-unsafe.md) — `extern "C"`、`CGEventTap` コールバック、`Box` によるコンテキスト受け渡し、`pbcopy`/`pbpaste`
 - [ ] [第10章: 手を動かすリファクタリング・機能追加課題](./10-exercises.md) — 初級から上級まで 5 つの実践課題
+- [ ] [`#[derive(Debug)]` と定番 `derive`](./11-derive-and-debug.md) — `{:?}` / `{:#?}` / `dbg!`、`Display` との違い、`Clone` / `Copy` / `PartialEq` / `Eq`
 
 ---
 

@@ -43,6 +43,7 @@ MAIN_CHAPTERS = [
     ("08-concurrency-and-drop.md", "スレッド・mpsc・Arc<Mutex<T>>・Drop"),
     ("09-ffi-and-unsafe.md", "FFI・unsafe と macOS API 連携"),
     ("10-exercises.md", "手を動かすリファクタリング・機能追加課題"),
+    ("11-derive-and-debug.md", "derive(Debug) と定番 derive"),
 ]
 
 SNIPPET_PAGES = [

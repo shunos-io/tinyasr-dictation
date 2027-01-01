@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.51)
+
+### ドキュメント追加
+
+- [docs/rust-study/11-derive-and-debug.md](./docs/rust-study/11-derive-and-debug.md)：`#[derive(Debug)]` の意味、`{:?}` / `{:#?}` / `dbg!`、`Display` との違い、定番セット（`Clone` / `Copy` / `PartialEq` / `Eq`）、`src/macos.rs` 実例埋め込みを追加（全 3 サンプルを `rustc --edition 2024` で警告ゼロ確認済み）。
+- [docs/rust-study/README.md](./docs/rust-study/README.md)・[scripts/prepare-pages.py](./scripts/prepare-pages.py) に追加。
+
+---
+
 ## 2027-01-01 (v0.1.50)
 
 ### ドキュメント追加
