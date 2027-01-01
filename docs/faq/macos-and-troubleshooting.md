@@ -112,3 +112,19 @@ defaults write com.apple.HIToolbox AppleFnUsageType -int 0
   4. `codesign --verify --verbose=2 "${INSTALL_DIR}"`（[L109](../../scripts/package-app.sh#L109)）：`ditto` で `/Applications/tinyasr-dictation.app` へコピー後も署名が維持されているか最終確認
 
 ※ `Apple Development:` 署名は自分の Mac 上での権限維持・動作確認用です。他人の Mac へ配布して Gatekeeper の警告なしに開かせるには、別途 `Developer ID Application` 証明書と公証（Notarization）が必要です。
+
+---
+
+## Q. メニューバーで言語を切り替えるとデーモンは再起動される？
+
+**結論**：**いいえ、再起動されません。** 同じプロセス（同じ PID・`CGEventTap`・録音スレッド・メニューバー）のまま、認識ワーカー内のモデルだけをメモリ上で差し替えます（[src/main.rs](../../src/main.rs#L324-L373)）。
+
+- **同じ `.tzf` モデル内の切替**（`zh-Hans` ⇔ `zh-Hant`、どちらも `zh.tzf`）
+  - ファイルの再読み込みは行わず、言語コード変数 `lang`・メニュー表示・保存済み設定だけを更新する（**`0 ms`**）。
+- **別モデルへの切替**（`zh.tzf` ⇔ `ja.tzf` ⇔ `en-es-it-pt.tzf`）
+  - 認識ワーカーが `load_asr_models()` を呼び出して `models` を置き換える（古いモデルは上書き時に自動解放）。
+  - 読み込み中のみメニューバーが回転アイコン＋`...`（`STATE_LOADING`）になる。目安は `150〜160 ms` 前後（`silero_vad.onnx`・存在時は `tinypar.tpar` もあわせて読み込み直す）。
+  - 読み込みに失敗した場合は元のモデルを維持して待機状態（`STATE_IDLE`）へ戻る。
+- **安全性・永続化**
+  - 録音中（`is_recording == true`）に押された切替イベントは無視して録音を保護する。
+  - 選択言語 ID は `~/Library/Application Support/tinyasr-dictation/last-lang` に保存され、次回起動時に自動復元される（CLI で `--model` / `--lang` を明示した場合は引数を優先）。
