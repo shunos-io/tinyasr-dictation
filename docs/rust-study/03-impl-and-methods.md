@@ -101,7 +101,7 @@ fn main() {
 
 ## `tinyasr-dictation` での実例
 
-- `impl AudioRecorder`（`spawn` / `start` / `stop`）：[src/audio.rs#L21-L41](../../src/audio.rs#L21-L41)（解説：[第4章](./04-concurrency-and-drop.md)）
-- `impl Drop for AudioRecorder`（終了時の `Shutdown` 送信）：[src/audio.rs#L43-L47](../../src/audio.rs#L43-L47)（解説：[第4章](./04-concurrency-and-drop.md)）
+- `impl AudioRecorder`（`spawn` / `start` / `stop`）：[src/audio.rs#L21-L41](../../src/audio.rs#L21-L41)（解説：[第8章](./08-concurrency-and-drop.md)）
+- `impl Drop for AudioRecorder`（終了時の `Shutdown` 送信）：[src/audio.rs#L43-L47](../../src/audio.rs#L43-L47)（解説：[第8章](./08-concurrency-and-drop.md)）
 
-前：[struct・enum](./struct-enum.md) / 次：[Option・Result・? 演算子](./option-result.md)
+前：[struct・enum](./02-struct-enum.md) / 次：[Option・Result・? 演算子](./04-option-result.md)

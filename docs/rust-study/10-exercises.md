@@ -1,4 +1,4 @@
-# 第6章: 手を動かすリファクタリング・機能追加課題
+# 第10章: 手を動かすリファクタリング・機能追加課題
 
 各課題は **1 回 15〜30 分** で取り組めるサイズです。書けたら `cargo test`（動作反映時は `./scripts/rebuild.sh`）で検証しましょう。
 
@@ -60,4 +60,4 @@
 
 ---
 
-前章: [第5章: FFI・unsafe と macOS API 連携](./05-ffi-and-unsafe.md) / 目次: [README.md](./README.md)
+前章: [第9章: FFI・unsafe と macOS API 連携](./09-ffi-and-unsafe.md) / 目次: [README.md](./README.md)

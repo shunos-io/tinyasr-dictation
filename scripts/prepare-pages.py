@@ -37,19 +37,19 @@ INTRO_CHAPTERS = [
 ]
 
 MAIN_CHAPTERS = [
-    ("01-overview-and-cargo.md", "プロジェクト全体像と Cargo.toml"),
-    ("02-cli-and-errors.md", "struct / Option / Result と CLI 引数パース"),
-    ("03-audio-and-generics.md", "音声処理・スライス・クロージャ・単体テスト"),
-    ("04-concurrency-and-drop.md", "スレッド・mpsc・Arc<Mutex<T>>・Drop"),
-    ("05-ffi-and-unsafe.md", "FFI・unsafe と macOS API 連携"),
-    ("06-exercises.md", "手を動かすリファクタリング・機能追加課題"),
+    ("05-overview-and-cargo.md", "プロジェクト全体像と Cargo.toml"),
+    ("06-cli-and-errors.md", "struct / Option / Result と CLI 引数パース"),
+    ("07-audio-and-generics.md", "音声処理・スライス・クロージャ・単体テスト"),
+    ("08-concurrency-and-drop.md", "スレッド・mpsc・Arc<Mutex<T>>・Drop"),
+    ("09-ffi-and-unsafe.md", "FFI・unsafe と macOS API 連携"),
+    ("10-exercises.md", "手を動かすリファクタリング・機能追加課題"),
 ]
 
 SNIPPET_PAGES = [
-    ("control-flow.md", "条件分岐（if / match）"),
-    ("struct-enum.md", "struct・enum"),
-    ("impl-and-methods.md", "impl（メソッド・Drop）"),
-    ("option-result.md", "Option・Result・? 演算子"),
+    ("01-control-flow.md", "条件分岐（if / match）"),
+    ("02-struct-enum.md", "struct・enum"),
+    ("03-impl-and-methods.md", "impl（メソッド・Drop）"),
+    ("04-option-result.md", "Option・Result・? 演算子"),
 ]
 
 CHAPTERS = [

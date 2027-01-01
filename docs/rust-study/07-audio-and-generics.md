@@ -1,4 +1,4 @@
-# 第3章: 音声処理・スライス・クロージャ・単体テスト
+# 第7章: 音声処理・スライス・クロージャ・単体テスト
 
 `src/audio.rs` は、マイク入力のフォーマット差を吸収して 16kHz mono の `Vec<f32>` に変換するモジュールです。イテレータ・クロージャ・単体テストの読み方が学べます。
 
@@ -55,7 +55,7 @@ fn main() {
 - **`break` 不要**：最初に一致した枝だけが実行されるため、他言語のような `break` の書き忘れ（フォールスルー）が起きません。
 - **`src/audio.rs` との対応**：`match sample_format` でも同じく、`F32` / `I16` / `U16` 以外の形式が来た場合に `other => return Err(...)` で安全にエラーへ落としています。
 
-> 関連スニペット：[条件分岐（if / match）](./control-flow.md)
+> 関連スニペット：[条件分岐（if / match）](./01-control-flow.md)
 
 ---
 
@@ -97,4 +97,4 @@ cd /path/to/tinyasr-dictation
 cargo test
 ```
 
-前章: [第2章: struct / Option / Result と CLI 引数パース](./02-cli-and-errors.md) / 次章: [第4章: スレッド・mpsc・Arc<Mutex<T>>・Drop](./04-concurrency-and-drop.md)
+前章: [第6章: struct / Option / Result と CLI 引数パース](./06-cli-and-errors.md) / 次章: [第8章: スレッド・mpsc・Arc<Mutex<T>>・Drop](./08-concurrency-and-drop.md)

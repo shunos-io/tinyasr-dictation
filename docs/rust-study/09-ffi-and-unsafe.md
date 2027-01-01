@@ -1,4 +1,4 @@
-# 第5章: FFI・`unsafe` と macOS API 連携
+# 第9章: FFI・`unsafe` と macOS API 連携
 
 `src/macos.rs` は外部クレート（`objc2` や `core-graphics`）に頼らず、macOS の C フレームワークを直接呼び出しています。Rust の `unsafe` をどう最小範囲に閉じ込めるかが見どころです。
 
@@ -59,4 +59,4 @@ pub fn is_accessibility_trusted() -> bool {
 
 - 実際に `unsafe` なコードを書き換えた場合は、必ず [AGENTS.md](../../AGENTS.md) に沿って `cargo test && ./scripts/rebuild.sh` を実行し、実機確認のうえ [RELEASE_NOTES.md](../../RELEASE_NOTES.md) を更新してください。
 
-前章: [第4章: スレッド・mpsc・Arc<Mutex<T>>・Drop](./04-concurrency-and-drop.md) / 次章: [第6章: 手を動かすリファクタリング・機能追加課題](./06-exercises.md)
+前章: [第8章: スレッド・mpsc・Arc<Mutex<T>>・Drop](./08-concurrency-and-drop.md) / 次章: [第10章: 手を動かすリファクタリング・機能追加課題](./10-exercises.md)

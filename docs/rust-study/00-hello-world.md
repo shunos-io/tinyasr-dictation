@@ -72,7 +72,7 @@ fn main() {
 
 ## 4. 自分の Mac で手元実行してみる（任意）
 
-Playground だけでなく手元で動かしたいときは、第1章の [Mac への Rust 導入方法](./01-overview-and-cargo.md#2-mac-への-rust-導入方法) を終えたうえで以下を試せます。
+Playground だけでなく手元で動かしたいときは、第5章の [Mac への Rust 導入方法](./05-overview-and-cargo.md#2-mac-への-rust-導入方法) を終えたうえで以下を試せます。
 
 ```zsh
 cargo new hello-rust
@@ -86,5 +86,5 @@ cargo run
 
 ## 次に読むページ
 
-- 本編へ進む：[第1章: プロジェクト全体像と Cargo.toml](./01-overview-and-cargo.md)
-- 文法を逆引きする：[条件分岐（if / match）](./control-flow.md) / [struct・enum](./struct-enum.md) / [Option・Result](./option-result.md)
+- 本編へ進む：[第5章: プロジェクト全体像と Cargo.toml](./05-overview-and-cargo.md)
+- 文法を逆引きする：[条件分岐（if / match）](./01-control-flow.md) / [struct・enum](./02-struct-enum.md) / [Option・Result](./04-option-result.md)

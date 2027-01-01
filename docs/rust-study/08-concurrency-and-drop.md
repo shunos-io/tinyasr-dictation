@@ -1,4 +1,4 @@
-# 第4章: スレッド・`mpsc`・`Arc<Mutex<T>>`・`Drop` (RAII)
+# 第8章: スレッド・`mpsc`・`Arc<Mutex<T>>`・`Drop` (RAII)
 
 `cpal::Stream` はスレッドをまたいで移動できない制約があります。`tinyasr-dictation` では **専用スレッド＋チャネル通信（アクター風パターン）** で安全に解決しています。
 
@@ -27,7 +27,7 @@ enum AudioCmd {
 
 - `AudioRecorder::spawn()`（[src/audio.rs#L22-L26](../../src/audio.rs#L22-L26)）：内部で `thread::spawn(move || run_audio_thread(rx))` を起動し、送信端 `tx` だけを保持するハンドルを返す。
 - `impl Drop for AudioRecorder`（[src/audio.rs#L43-L47](../../src/audio.rs#L43-L47)）：`AudioRecorder` がスコープを抜けて破棄される瞬間に自動で `AudioCmd::Shutdown` を送る（**RAII**）。
-- **発展ポイント**：今のコードは `JoinHandle` を捨てているため、スレッドの終了完了までは待たない（第 6 章の課題 4 で改善できます）。
+- **発展ポイント**：今のコードは `JoinHandle` を捨てているため、スレッドの終了完了までは待たない（第 10 章の課題 4 で改善できます）。
 
 ---
 
@@ -55,4 +55,4 @@ enum AudioCmd {
 - **なぜ `Arc<Mutex<Vec<f32>>>` が必要か？**
   - `cpal` のコールバック（オーディオリアルタイムスレッド）と `run_audio_thread` の 2 つのスレッドから同じバッファへアクセスするため、`Arc`（複数所有）＋ `Mutex`（排他アクセス）を組み合わせている（[src/audio.rs#L51](../../src/audio.rs#L51)、[src/audio.rs#L113](../../src/audio.rs#L113)）。
 
-前章: [第3章: 音声処理・スライス・クロージャ・単体テスト](./03-audio-and-generics.md) / 次章: [第5章: FFI・unsafe と macOS API 連携](./05-ffi-and-unsafe.md)
+前章: [第7章: 音声処理・スライス・クロージャ・単体テスト](./07-audio-and-generics.md) / 次章: [第9章: FFI・unsafe と macOS API 連携](./09-ffi-and-unsafe.md)

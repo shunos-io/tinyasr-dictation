@@ -1,4 +1,4 @@
-# 第2章: `struct` / `Option` / `Result` と CLI 引数パース
+# 第6章: `struct` / `Option` / `Result` と CLI 引数パース
 
 Rust では「値がないかもしれない」を **`Option<T>`**、「失敗するかもしれない」を **`Result<T, E>`** で型レベルに表現します。`src/main.rs` はこれらの基本が詰まっています。
 
@@ -53,7 +53,7 @@ fn main() {
 - **`Option<PathBuf>`**：`para: None` に書き換えて実行すると、`else` 側の `para = (disabled)` が表示されます。
 - **`vec![...]`**：可変長配列 `Vec<String>` を手軽に作るマクロ（後から `.push(...)` で追加可能）。
 
-> 関連スニペット：[struct・enum](./struct-enum.md) / [Option・Result・? 演算子](./option-result.md)
+> 関連スニペット：[struct・enum](./02-struct-enum.md) / [Option・Result・? 演算子](./04-option-result.md)
 
 ---
 
@@ -78,7 +78,7 @@ fn main() {
 - `map_err(|_| format!(...))?`（[src/main.rs#L132](../../src/main.rs#L132)）：標準の `ParseIntError` を分かりやすい `String` エラーメッセージに変換。
 - 末尾の `Ok(Config { ... })`（[src/main.rs#L177-L190](../../src/main.rs#L177-L190)）：Rust では **セミコロンなしの最後の式** が戻り値になる（また変数名とフィールド名が同じときは省略記法 `model,` が使える）。
 
-> 関連スニペット：[Option・Result・? 演算子](./option-result.md)
+> 関連スニペット：[Option・Result・? 演算子](./04-option-result.md)
 
 ---
 
@@ -112,4 +112,4 @@ cd /path/to/tinyasr-dictation
 ./target/release/tinyasr-dictation --check-permissions
 ```
 
-前章: [第1章: プロジェクト全体像と Cargo.toml](./01-overview-and-cargo.md) / 次章: [第3章: 音声処理・スライス・クロージャ・単体テスト](./03-audio-and-generics.md)
+前章: [第5章: プロジェクト全体像と Cargo.toml](./05-overview-and-cargo.md) / 次章: [第7章: 音声処理・スライス・クロージャ・単体テスト](./07-audio-and-generics.md)

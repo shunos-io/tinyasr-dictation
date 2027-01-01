@@ -1,4 +1,4 @@
-# 第1章: プロジェクト全体像と Cargo.toml
+# 第5章: プロジェクト全体像と Cargo.toml
 
 まずは Rust と Cargo の関係・Mac への導入方法を確認してから、プロジェクトの「設計図」である `Cargo.toml` と 3 つの `.rs` ファイルがどう繋がっているかを見ていきます。
 
@@ -137,4 +137,4 @@ cargo check
 cargo test
 ```
 
-次章: [第2章: struct / Option / Result と CLI 引数パース](./02-cli-and-errors.md)
+次章: [第6章: struct / Option / Result と CLI 引数パース](./06-cli-and-errors.md)

@@ -4,6 +4,16 @@
 
 ---
 
+## 2027-01-01 (v0.1.47)
+
+### 構成変更
+
+- [docs/rust-study/](./docs/rust-study/)：読む順に合わせて全 Markdown ファイルに `00-`〜`10-` の連番プレフィックスを付与（`01-control-flow.md`〜`04-option-result.md`、従来の `01`〜`06` を `05-overview-and-cargo.md`〜`10-exercises.md` へリネーム、`README.md` と `00-hello-world.md` は維持）。
+- 本文の章番号表記（`第1章`〜`第6章` → `第5章`〜`第10章`）、章間リンク、[scripts/prepare-pages.py](./scripts/prepare-pages.py) を一括更新。
+- ※ GitHub Pages 上の該当 10 ページの URL も新しいファイル名（`/<xx-name>.html`）へ変更されます。
+
+---
+
 ## 2027-01-01 (v0.1.46)
 
 ### 構成変更
