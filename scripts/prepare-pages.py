@@ -47,6 +47,7 @@ MAIN_CHAPTERS = [
     ("12-std-fmt.md", "use std::fmt; の基本"),
     ("13-static-lifetime.md", "&'static str と 'static"),
     ("14-worker-handle-pattern.md", "tx リモコン構造体パターン"),
+    ("15-std-thread.md", "use std::thread; の基本"),
 ]
 
 SNIPPET_PAGES = [

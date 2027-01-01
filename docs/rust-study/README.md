@@ -72,6 +72,7 @@ flowchart LR
 - [ ] [`use std::fmt;`（表示フォーマットの基本）](./12-std-fmt.md) — `fmt::Display`、`write!`、数値ゼロ埋め・小数点、独自エラー型への実装
 - [ ] [`&'static str` と `'static` ライフタイム](./13-static-lifetime.md) — 文字列リテラル、`String` との使い分け、`const` プリセット配列、`+ 'static`
 - [ ] [`tx: Sender<AudioCmd>` リモコン構造体パターン](./14-worker-handle-pattern.md) — 専用スレッドへの命令送信、ワンショット返信チャネル、`Drop` での自動終了
+- [ ] [`use std::thread;`（スレッド起動と待機）](./15-std-thread.md) — `thread::spawn` / `move` / `join()` / `sleep`、常駐ワーカーとの連携
 
 ---
 

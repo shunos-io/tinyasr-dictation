@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (v0.1.57)
+
+### ドキュメント追加
+
+- [docs/rust-study/15-std-thread.md](./docs/rust-study/15-std-thread.md)：`use std::thread;`（`spawn` / `move` / `join()` / `sleep`・並列実行・`mpsc` 常駐ワーカー連携）の 3 サンプルと本アプリ内の利用箇所一覧を追加（全 3 サンプルを `rustc --edition 2024` で警告ゼロ確認済み）。
+- [docs/rust-study/README.md](./docs/rust-study/README.md)・[scripts/prepare-pages.py](./scripts/prepare-pages.py) に追加。
+
+---
+
 ## 2027-01-01 (v0.1.56)
 
 ### ドキュメント追加
