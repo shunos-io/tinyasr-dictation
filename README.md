@@ -116,7 +116,7 @@ cd /path/to/tinyasr-dictation
   - `docs/rust-study/**` / `scripts/prepare-pages.py` / `.github/workflows/pages.yml` / `Cargo.toml` / `src/**`
 - **主要ファイルの役割**：
   - [scripts/prepare-pages.py](./scripts/prepare-pages.py) — `../../` リンクの GitHub URL 変換、`参照:` 行への折りたたみ実ソース埋め込み、`<!-- FLOW_DEMO -->` 注入、`assets/` コピー、`SUMMARY.md`・`book.toml`・`mermaid-init.js` 生成
-  - [docs/rust-study/assets/](./docs/rust-study/assets/) — 動作シミュレーション（`flow-demo.*`）、折りたたみコードブロック（`code-embed.*`）、フォント・余白調整（`custom.css`）、Utterances コメント欄（`comments.js`）
+  - [docs/rust-study/assets/](./docs/rust-study/assets/) — 動作シミュレーション（`flow-demo.*`）、折りたたみコードブロック（`code-embed.*`）、フォント・余白調整（`custom.css`）、Utterances コメント欄（`comments.js`）、段落横 `+` 質問ボタン（`inline-questions.*`）
 - **よく使う確認コマンド**：
 
   ```zsh

@@ -4,6 +4,16 @@
 
 ---
 
+## 2027-01-01 (v0.1.16)
+
+### 追加
+
+- [docs/rust-study/assets/inline-questions.css](./docs/rust-study/assets/inline-questions.css)・[docs/rust-study/assets/inline-questions.js](./docs/rust-study/assets/inline-questions.js)：GitHub Pages 各段落（`h2` / `h3` / `p` / `li` / `blockquote` / `table`）の横に `+` 質問ボタンを追加。インライン入力欄からページ名・ソース候補・見出し・段落 ID・引用文付きの GitHub Issue（`study-question` ラベル）作成画面を開け、未対応 Issue がある段落は `💬 件数` バッジとリンクを自動表示。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)：`inline-questions.css` / `inline-questions.js` を `additional-css` / `additional-js` に登録。
+- [README.md](./README.md)：運用メモの `docs/rust-study/assets/` 説明へ `inline-questions.*` を追記。
+
+---
+
 ## 2027-01-01 (v0.1.15)
 
 ### 追加

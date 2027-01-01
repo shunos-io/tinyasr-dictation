@@ -176,12 +176,12 @@ def main() -> None:
             html_txt = html_txt.replace('data-source-base="../../../"', f'data-source-base="{BLOB_BASE}"')
             html_txt = html_txt.replace('href="../../../', f'href="{BLOB_BASE}')
             standalone_html.write_text(html_txt, encoding="utf-8")
-        for css_name in ("custom.css", "flow-demo.css", "code-embed.css"):
+        for css_name in ("custom.css", "flow-demo.css", "code-embed.css", "inline-questions.css"):
             css_src = ASSETS_DIR / css_name
             if css_src.exists():
                 shutil.copy2(css_src, OUT_DIR / css_name)
                 additional_css.append(css_name)
-        for js_name in ("flow-demo.js", "code-embed.js", "comments.js"):
+        for js_name in ("flow-demo.js", "code-embed.js", "comments.js", "inline-questions.js"):
             js_src = ASSETS_DIR / js_name
             if js_src.exists():
                 shutil.copy2(js_src, OUT_DIR / js_name)
