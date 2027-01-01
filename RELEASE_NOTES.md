@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.31)
+
+### 追加
+
+- [docs/rust-study/snippets/control-flow.md](./docs/rust-study/snippets/control-flow.md)：Issue [#3](https://github.com/shunos-io/tinyasr-dictation/issues/3) に対応し、`if / else if / else` と `match` の各サンプルコードが何をしているかを解説する表と実行結果を追加。
+
+---
+
 ## 2027-01-01 (v0.1.30)
 
 ### 変更
