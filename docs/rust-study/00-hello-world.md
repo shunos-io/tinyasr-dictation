@@ -87,4 +87,4 @@ cargo run
 ## 次に読むページ
 
 - 本編へ進む：[第1章: プロジェクト全体像と Cargo.toml](./01-overview-and-cargo.md)
-- 文法を逆引きする：[条件分岐（if / match）](./snippets/control-flow.md) / [struct・enum](./snippets/struct-enum.md) / [Option・Result](./snippets/option-result.md)
+- 文法を逆引きする：[条件分岐（if / match）](./control-flow.md) / [struct・enum](./struct-enum.md) / [Option・Result](./option-result.md)

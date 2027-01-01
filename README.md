@@ -158,4 +158,4 @@ cd /path/to/tinyasr-dictation
   gh issue list --repo shunos-io/tinyasr-dictation --label study-question --state open
   ```
 
-- **新しい章・スニペットを増やすとき**：`docs/rust-study/`（スニペットは `docs/rust-study/snippets/`）に `.md` を追加し、[scripts/prepare-pages.py](./scripts/prepare-pages.py) の `INTRO_CHAPTERS` / `MAIN_CHAPTERS` / `SNIPPET_PAGES` 配列にも追記します。
+- **新しい章・スニペットを増やすとき**：`docs/rust-study/` 直下に `.md` を追加し、[scripts/prepare-pages.py](./scripts/prepare-pages.py) の `INTRO_CHAPTERS` / `MAIN_CHAPTERS` / `SNIPPET_PAGES` 配列にも追記します。

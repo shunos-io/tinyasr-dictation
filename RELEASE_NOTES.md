@@ -4,6 +4,16 @@
 
 ---
 
+## 2027-01-01 (v0.1.46)
+
+### 構成変更
+
+- [docs/rust-study/](./docs/rust-study/)：`snippets/` ディレクトリを廃止し、`control-flow.md`・`struct-enum.md`・`impl-and-methods.md`・`option-result.md` を `docs/rust-study/` 直下へ移動して階層をフラット化。
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)・各章 Markdown・ルート [README.md](./README.md) の相対リンクおよび `SNIPPET_PAGES` を更新（不要になった `../../../` 変換分岐も整理）。
+- ※ GitHub Pages 上の該当 4 ページ URL は `/snippets/<name>.html` から `/<name>.html` へ変更されます。
+
+---
+
 ## 2027-01-01 (v0.1.45)
 
 ### ドキュメント追加

@@ -46,10 +46,10 @@ MAIN_CHAPTERS = [
 ]
 
 SNIPPET_PAGES = [
-    ("snippets/control-flow.md", "条件分岐（if / match）"),
-    ("snippets/struct-enum.md", "struct・enum"),
-    ("snippets/impl-and-methods.md", "impl（メソッド・Drop）"),
-    ("snippets/option-result.md", "Option・Result・? 演算子"),
+    ("control-flow.md", "条件分岐（if / match）"),
+    ("struct-enum.md", "struct・enum"),
+    ("impl-and-methods.md", "impl（メソッド・Drop）"),
+    ("option-result.md", "Option・Result・? 演算子"),
 ]
 
 CHAPTERS = [
@@ -146,9 +146,6 @@ def rewrite_links(text: str) -> str:
         url = match.group(2)
         if url.startswith(("http://", "https://", "mailto:", "#")):
             return match.group(0)
-        if url.startswith("../../../"):
-            rel_path = url[len("../../../") :]
-            return f"[{label}]({BLOB_BASE}{rel_path})"
         if url.startswith("../../"):
             rel_path = url[len("../../") :]
             return f"[{label}]({BLOB_BASE}{rel_path})"

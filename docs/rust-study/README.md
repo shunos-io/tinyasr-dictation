@@ -55,10 +55,10 @@ flowchart LR
 ### 導入（まず動かす）
 
 - [ ] [第0章: Hello, world! と基本の実行](./00-hello-world.md) — `fn main()`、`println!`、`let` / `let mut`、関数（Playground 実行対応）
-- [条件分岐（if / match）](./snippets/control-flow.md)
-- [struct・enum](./snippets/struct-enum.md)
-- [impl（メソッド・Drop）](./snippets/impl-and-methods.md)
-- [Option・Result・? 演算子](./snippets/option-result.md)
+- [条件分岐（if / match）](./control-flow.md)
+- [struct・enum](./struct-enum.md)
+- [impl（メソッド・Drop）](./impl-and-methods.md)
+- [Option・Result・? 演算子](./option-result.md)
 
 ### 本編: `tinyasr-dictation` を読み解く
 
