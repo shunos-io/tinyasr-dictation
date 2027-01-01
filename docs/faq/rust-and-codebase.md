@@ -53,6 +53,22 @@ fn append_mono<T: Copy>(
 
 ---
 
+## Q. `dist/` ディレクトリと `target/` ディレクトリの違いは？
+
+**結論**：`target/` は **Cargo のビルド作業場（中間成果物・単体バイナリ）**、`dist/` は **macOS 配布・インストール用にまとめた `.app` バンドル置き場** です。
+
+| 項目 | `target/` | `dist/` |
+| :--- | :--- | :--- |
+| 生成元 | `cargo build` / `cargo test` / [scripts/rebuild.sh](../../scripts/rebuild.sh) | [scripts/package-app.sh](../../scripts/package-app.sh) |
+| 中身 | `debug/`・`release/`（依存クレートの中間物・実行バイナリ単体） | `tinyasr-dictation.app`（実行バイナリ＋`models/`＋`Info.plist`＋コード署名一式） |
+| サイズ目安（手元実測） | 約 `561 MB` | 約 `128 MB`（同梱モデル含む） |
+| 削除しても大丈夫？ | 大丈夫（`cargo clean` 可。次回ビルドのみ時間がかかる） | 大丈夫（`/Applications/tinyasr-dictation.app` へインストール済みなら動作に影響なし） |
+| Git 管理 | 対象外（`.gitignore` の `/target/`） | 対象外（`.gitignore` の `/dist/`） |
+
+- 流れとしては `cargo` / `scripts/rebuild.sh` → `target/release/tinyasr-dictation` → `scripts/package-app.sh` → `dist/tinyasr-dictation.app` →（`--install` 指定時）`/Applications/tinyasr-dictation.app` の順で組み立てられます。
+
+---
+
 ## Q. GitHub Pages の更新手順や学習資料はどこにある？
 
 - **更新手順・運用メモ**：[README.md §6 GitHub Pages の更新手順](../../README.md#6-github-pages-の更新手順運用メモ)
