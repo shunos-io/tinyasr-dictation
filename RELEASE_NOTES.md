@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.58)
+
+### ドキュメント追加
+
+- [docs/faq/rust-and-codebase.md](./docs/faq/rust-and-codebase.md)・[docs/faq/README.md](./docs/faq/README.md)：`vendor/` ディレクトリの役割（`dkaraush/tinyasr` の固定同梱、サイズ約 `844 KB`・依存ゼロ、`Cargo.toml` パス参照、保守上の注意点）と目次リンクを追記。
+
+---
+
 ## 2027-01-01 (v0.1.57)
 
 ### ドキュメント追加

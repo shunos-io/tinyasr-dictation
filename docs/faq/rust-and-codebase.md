@@ -7,6 +7,7 @@
 - [Q. ソースコードの中に無駄なコードはある？](#q-ソースコードの中に無駄なコードはある)
 - [Q. `src/audio.rs` の `append_mono_*` 共通化とはどういうこと？](#q-srcaudiors-の-append_mono_-共通化とはどういうこと)
 - [Q. `dist/` ディレクトリと `target/` ディレクトリの違いは？](#q-dist-ディレクトリと-target-ディレクトリの違いは)
+- [Q. `vendor/` ディレクトリの役割は何？](#q-vendor-ディレクトリの役割は何)
 - [Q. GitHub Pages の更新手順や学習資料はどこにある？](#q-github-pages-の更新手順や学習資料はどこにある)
 
 ---
@@ -73,6 +74,21 @@ fn append_mono<T: Copy>(
 | Git 管理 | 対象外（`.gitignore` の `/target/`） | 対象外（`.gitignore` の `/dist/`） |
 
 - 流れとしては `cargo` / `scripts/rebuild.sh` → `target/release/tinyasr-dictation` → `scripts/package-app.sh` → `dist/tinyasr-dictation.app` →（`--install` 指定時）`/Applications/tinyasr-dictation.app` の順で組み立てられます。
+
+---
+
+## Q. `vendor/` ディレクトリの役割は何？
+
+**結論**：外部の公式音声認識ライブラリ **`dkaraush/tinyasr`** のソースコードをこのリポジトリ内に **丸ごと固定同梱（ベンダーリング）** し、外部リポジトリや `crates.io` に頼らず単独でビルドできるようにするためのディレクトリです。
+
+| ファイル・ディレクトリ | 役割 |
+| :--- | :--- |
+| [vendor/tinyasr/](../../vendor/tinyasr/) | 公式 `dkaraush/tinyasr`（Apache-2.0、依存クレートゼロ、約 `844 KB`）の Rust 推論ライブラリ本体（`.git/` や `models/` は除外） |
+| [vendor/UPSTREAM.md](../../vendor/UPSTREAM.md) | 取り込み元リポジトリ URL・固定コミット SHA・ライセンス・コピー日の記録 |
+
+- **参照のされ方**：ルートの [Cargo.toml](../../Cargo.toml#L8) で `tinyasr = { path = "vendor/tinyasr" }` としてローカル依存に指定している。
+- **メリット**：他ディレクトリやネットワーク上の特定コミット変更に影響されず、このリポジトリ単体で常に同じバージョンを再現ビルドできる。
+- **注意点**：上流の同梱コードであるため、基本的に直接書き換えず（`vendor/tinyasr/src/model.rs` の `code0` 警告なども未変更）、更新したいときは上流リポジトリの新しいコミットへ入れ替えて [vendor/UPSTREAM.md](../../vendor/UPSTREAM.md) を更新する。
 
 ---
 

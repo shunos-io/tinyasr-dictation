@@ -31,6 +31,7 @@
 - [Q. ソースコードの中に無駄なコードはある？](./rust-and-codebase.md#q-ソースコードの中に無駄なコードはある)
 - [Q. `src/audio.rs` の `append_mono_*` 共通化とはどういうこと？](./rust-and-codebase.md#q-srcaudiors-の-append_mono_-共通化とはどういうこと)
 - [Q. `dist/` ディレクトリと `target/` ディレクトリの違いは？](./rust-and-codebase.md#q-dist-ディレクトリと-target-ディレクトリの違いは)
+- [Q. `vendor/` ディレクトリの役割は何？](./rust-and-codebase.md#q-vendor-ディレクトリの役割は何)
 - [Q. GitHub Pages の更新手順や学習資料はどこにある？](./rust-and-codebase.md#q-github-pages-の更新手順や学習資料はどこにある)
 
 ## 追記ルール
