@@ -4,6 +4,13 @@
 
 ---
 
+## 2027-01-01 (v0.1.9)
+
+### 追加
+- [docs/rust-study/01-overview-and-cargo.md](./docs/rust-study/01-overview-and-cargo.md)：「4. モジュール宣言（`mod` と `use`）」に、`mod`（ファイル組み込み）と `use`（短い名前での参照）の簡単な説明を追加。
+
+---
+
 ## 2027-01-01 (v0.1.8)
 
 ### 変更
