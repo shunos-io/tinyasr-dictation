@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.23)
+
+### 修正
+
+- [scripts/prepare-pages.py](./scripts/prepare-pages.py)・[docs/rust-study/assets/custom.css](./docs/rust-study/assets/custom.css)：GitHub Pages サイドバー目次の見栄えを改善（孤立していた「はじめに」を `# 導入` グループ内へ移動、各章タイトルを短縮して途中改行を抑制、mdBook 自動連番 `1.`〜`10.` と `第0章`〜`第6章` の二重番号を非表示化、パート見出しに区切り線と余白を追加）。
+
+---
+
 ## 2027-01-01 (v0.1.22)
 
 ### 修正

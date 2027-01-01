@@ -32,16 +32,17 @@ ALERT_LABELS = {
 }
 
 INTRO_CHAPTERS = [
-    ("00-hello-world.md", "第0章: Hello, world! と基本の実行"),
+    ("README.md", "はじめに・全体像"),
+    ("00-hello-world.md", "第0章: Hello, world!"),
 ]
 
 MAIN_CHAPTERS = [
-    ("01-overview-and-cargo.md", "第1章: プロジェクト全体像と Cargo.toml"),
-    ("02-cli-and-errors.md", "第2章: struct / Option / Result と CLI 引数パース"),
-    ("03-audio-and-generics.md", "第3章: 音声処理・スライス・クロージャ・単体テスト"),
-    ("04-concurrency-and-drop.md", "第4章: スレッド・mpsc・Arc<Mutex<T>>・Drop"),
-    ("05-ffi-and-unsafe.md", "第5章: FFI・unsafe と macOS API 連携"),
-    ("06-exercises.md", "第6章: 手を動かすリファクタリング・機能追加課題"),
+    ("01-overview-and-cargo.md", "第1章: Cargo と構成"),
+    ("02-cli-and-errors.md", "第2章: Config・Option・Result"),
+    ("03-audio-and-generics.md", "第3章: 音声処理とテスト"),
+    ("04-concurrency-and-drop.md", "第4章: スレッドと Drop"),
+    ("05-ffi-and-unsafe.md", "第5章: FFI と macOS API"),
+    ("06-exercises.md", "第6章: 実践課題"),
 ]
 
 SNIPPET_PAGES = [
@@ -51,7 +52,6 @@ SNIPPET_PAGES = [
 ]
 
 CHAPTERS = [
-    ("README.md", "はじめに（全体像・目次）"),
     *INTRO_CHAPTERS,
     *MAIN_CHAPTERS,
     *SNIPPET_PAGES,
@@ -232,17 +232,15 @@ def main() -> None:
     summary_lines = [
         "# Summary",
         "",
-        "[はじめに（全体像・目次）](README.md)",
-        "",
-        "# 第0部: 基礎（まず動かす）",
+        "# 導入",
         "",
     ]
     for filename, title in INTRO_CHAPTERS:
         summary_lines.append(f"- [{title}]({filename})")
-    summary_lines.extend(["", "# 本編: tinyasr-dictation を読み解く", ""])
+    summary_lines.extend(["", "# 本編（tinyasr-dictation）", ""])
     for filename, title in MAIN_CHAPTERS:
         summary_lines.append(f"- [{title}]({filename})")
-    summary_lines.extend(["", "# 文法スニペット集（逆引き）", ""])
+    summary_lines.extend(["", "# 文法スニペット集", ""])
     for filename, title in SNIPPET_PAGES:
         summary_lines.append(f"- [{title}]({filename})")
     (BOOK_SRC / "SUMMARY.md").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")

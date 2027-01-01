@@ -160,3 +160,44 @@ html.navy .utterances-section,
 html.ayu .utterances-section {
   border-top-color: rgba(203, 213, 225, 0.22);
 }
+
+/* Clean sidebar TOC: avoid duplicate auto-numbers and isolate-free grouping. */
+ol.chapter .chapter-item > a > strong[aria-hidden="true"] {
+  display: none;
+}
+
+ol.chapter .part-title {
+  margin-top: 1.4em;
+  margin-bottom: 0.4em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+  font-size: 0.82em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.82;
+}
+
+ol.chapter .part-title:first-child {
+  margin-top: 0.3em;
+}
+
+ol.chapter .chapter-item {
+  line-height: 1.5;
+  margin: 0.18em 0;
+}
+
+ol.chapter .chapter-item > a {
+  padding: 0.22em 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not(.rust) ol.chapter .part-title {
+    border-bottom-color: rgba(203, 213, 225, 0.2);
+  }
+}
+
+html.coal ol.chapter .part-title,
+html.navy ol.chapter .part-title,
+html.ayu ol.chapter .part-title {
+  border-bottom-color: rgba(203, 213, 225, 0.2);
+}
