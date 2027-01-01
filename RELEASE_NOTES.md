@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.45)
+
+### ドキュメント追加
+
+- [docs/faq/macos-and-troubleshooting.md](./docs/faq/macos-and-troubleshooting.md)：`scripts/package-app.sh` における各 `codesign` コマンドの役割・`rebuild.sh` との違い・配布時署名の補足を追記。
+
+---
+
 ## 2027-01-01 (v0.1.44)
 
 ### ドキュメント追加

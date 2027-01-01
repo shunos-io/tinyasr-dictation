@@ -97,3 +97,18 @@ defaults write com.apple.HIToolbox AppleFnUsageType -int 0
 1. **発言本文のプライバシー保護**：既定では本文を出さず `chars=32` のように文字数のみ出力し、デバッグ時だけ環境変数（例：`TINYASR_LOG_TEXT=1`）で本文を出す。
 2. **メニューバーに「ログをクリア」を追加**：ワンクリックで `.log` / `.log.1` を空にする。
 3. **1 発話の行数を減らす**：`[rec] start (Fn down)` を通常時は省略する。
+
+---
+
+## Q. `scripts/package-app.sh` の `codesign` コマンドの役割は何？
+
+**結論**：`.app` バンドル全体に固定の開発者証明書と識別子（`com.tinyasr.dictation`）で署名し、再ビルド・再インストール後も macOS に「同じアプリ」と認識させて **アクセシビリティ／マイク権限（TCC）が外れるのを防ぐ** ためです。
+
+- `scripts/rebuild.sh` は実行バイナリ単体へ署名、`scripts/package-app.sh` は `Info.plist`・同梱モデル（`Contents/Resources/models/`）を含む `.app` バンドル全体へ署名し直す。
+- **各コマンドの役割**（[scripts/package-app.sh](../../scripts/package-app.sh#L95-L110)）
+  1. `codesign --force --sign "${IDENTITY}" --identifier "${SIGN_ID}" "${APP_DIR}"`（[L97](../../scripts/package-app.sh#L97)）：既存署名を上書きし、固定 `Apple Development:` 証明書・固定識別子 `com.tinyasr.dictation` で署名（毎回のアドホック署名だと権限がリセットされやすい）
+  2. `codesign --verify --verbose=2 "${APP_DIR}"`（[L99](../../scripts/package-app.sh#L99)）：生成した `dist/tinyasr-dictation.app` の署名が破損していないか検証
+  3. `codesign -dv "${APP_DIR}"`（[L100](../../scripts/package-app.sh#L100)）：`Identifier=` / `Signature=` / `Authority=` / `TeamIdentifier=` を表示して確認
+  4. `codesign --verify --verbose=2 "${INSTALL_DIR}"`（[L109](../../scripts/package-app.sh#L109)）：`ditto` で `/Applications/tinyasr-dictation.app` へコピー後も署名が維持されているか最終確認
+
+※ `Apple Development:` 署名は自分の Mac 上での権限維持・動作確認用です。他人の Mac へ配布して Gatekeeper の警告なしに開かせるには、別途 `Developer ID Application` 証明書と公証（Notarization）が必要です。
