@@ -9,9 +9,9 @@
       clip: 'クリップボード: "old text"',
       caption: '1. 起動: 引数解析・アクセシビリティ権限確認・モデル常駐ロード後、CGEventTap の待機ループへ入ります。マイクはまだ開いていません。',
       links: [
-        { label: 'src/main.rs#L100-L189', key: 'main-args' },
-        { label: 'src/main.rs#L275-L300', key: 'main-init' },
-        { label: 'src/main.rs#L302-L439', key: 'main-loop' }
+        { label: 'src/main.rs#L102-L191', key: 'main-args' },
+        { label: 'src/main.rs#L277-L302', key: 'main-init' },
+        { label: 'src/main.rs#L304-L458', key: 'main-loop' }
       ]
     },
     {
@@ -21,7 +21,7 @@
       clip: 'クリップボード: "old text"',
       caption: '2. Fn 押下: listen-only の CGEventTap が keycode 63 + SecondaryFn（他修飾キーなし）を検知し、cpal でマイクストリームを開きます。',
       links: [
-        { label: 'src/macos.rs#L103-L145', key: 'macos-tap' },
+        { label: 'src/macos.rs#L172-L214', key: 'macos-tap' },
         { label: 'src/audio.rs#L61-L74', key: 'audio-start' }
       ]
     },
@@ -54,8 +54,8 @@
       clip: '一時退避 → 復元: "old text"',
       caption: '5. 認識・自動貼付: --min-ms 以上なら tinyasr で推論し、pbpaste 退避 → pbcopy → Cmd+V 送信 → 待ち時間後に元の内容を復元します。',
       links: [
-        { label: 'src/main.rs#L404-L424', key: 'main-asr' },
-        { label: 'src/macos.rs#L275-L285', key: 'macos-paste' }
+        { label: 'src/main.rs#L406-L444', key: 'main-asr' },
+        { label: 'src/macos.rs#L498-L518', key: 'macos-paste' }
       ]
     },
     {

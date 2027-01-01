@@ -1,4 +1,4 @@
-use std::ffi::c_void;
+use std::ffi::{CStr, CString, c_char, c_void};
 use std::io::Write;
 use std::process::{Command, Stdio};
 use std::ptr;
@@ -34,13 +34,37 @@ const K_CG_EVENT_FLAG_MASK_OTHER_MODS: u64 = K_CG_EVENT_FLAG_MASK_SHIFT
     | K_CG_EVENT_FLAG_MASK_ALTERNATE
     | K_CG_EVENT_FLAG_MASK_COMMAND;
 
+const K_CF_STRING_ENCODING_UTF8: u32 = 0x0800_0100;
+const K_AX_ERROR_SUCCESS: i32 = 0;
+const K_AX_ERROR_FAILURE: i32 = -25200;
+const K_AX_ERROR_NO_VALUE: i32 = -25212;
+const AX_MESSAGING_TIMEOUT_SECS: f32 = 0.25;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PasteOutcome {
+    Pasted,
+    CopiedOnly { reason: String },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum TextInputFocus {
+    Editable(String),
+    NotEditable(String),
+    Unknown(String),
+}
+
 type CFMachPortRef = *mut c_void;
 type CFRunLoopSourceRef = *mut c_void;
 type CFRunLoopRef = *mut c_void;
 type CFStringRef = *const c_void;
+type CFTypeRef = *const c_void;
+type AXUIElementRef = *const c_void;
 type CGEventTapProxy = *mut c_void;
 type CGEventRef = *mut c_void;
 type CGEventSourceRef = *mut c_void;
+type ObjcId = *mut c_void;
+type ObjcSel = *mut c_void;
+type ObjcClass = *mut c_void;
 type CGEventTapCallBack = extern "C" fn(
     proxy: CGEventTapProxy,
     event_type: u32,
@@ -48,9 +72,41 @@ type CGEventTapCallBack = extern "C" fn(
     user_info: *mut c_void,
 ) -> CGEventRef;
 
+struct CfGuard(*const c_void);
+
+impl Drop for CfGuard {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            unsafe { CFRelease(self.0) };
+        }
+    }
+}
+
 #[link(name = "ApplicationServices", kind = "framework")]
 unsafe extern "C" {
     fn AXIsProcessTrusted() -> bool;
+    fn AXUIElementCreateApplication(pid: i32) -> AXUIElementRef;
+    fn AXUIElementSetMessagingTimeout(element: AXUIElementRef, timeout_in_seconds: f32) -> i32;
+    fn AXUIElementCopyAttributeValue(
+        element: AXUIElementRef,
+        attribute: CFStringRef,
+        value: *mut CFTypeRef,
+    ) -> i32;
+    fn AXUIElementIsAttributeSettable(
+        element: AXUIElementRef,
+        attribute: CFStringRef,
+        settable: *mut u8,
+    ) -> i32;
+}
+
+#[link(name = "AppKit", kind = "framework")]
+unsafe extern "C" {}
+
+#[link(name = "objc", kind = "dylib")]
+unsafe extern "C" {
+    fn objc_getClass(name: *const c_char) -> ObjcClass;
+    fn sel_registerName(name: *const c_char) -> ObjcSel;
+    fn objc_msgSend();
 }
 
 #[link(name = "CoreGraphics", kind = "framework")]
@@ -85,6 +141,19 @@ unsafe extern "C" {
     ) -> CFRunLoopSourceRef;
     fn CFRunLoopGetCurrent() -> CFRunLoopRef;
     fn CFRunLoopAddSource(rl: CFRunLoopRef, source: CFRunLoopSourceRef, mode: CFStringRef);
+    fn CFStringCreateWithCString(
+        alloc: *const c_void,
+        c_str: *const c_char,
+        encoding: u32,
+    ) -> CFStringRef;
+    fn CFStringGetCString(
+        the_string: CFStringRef,
+        buffer: *mut c_char,
+        buffer_size: isize,
+        encoding: u32,
+    ) -> u8;
+    fn CFGetTypeID(cf: CFTypeRef) -> usize;
+    fn CFStringGetTypeID() -> usize;
     fn CFRelease(cf: *const c_void);
 }
 
@@ -271,15 +340,215 @@ fn post_cmd_v() -> Result<(), String> {
     Ok(())
 }
 
-/// Inserts text into the focused app via pasteboard + Cmd+V, then restores plain-text clipboard content.
-pub fn paste_text(text: &str, restore_delay: Duration) -> Result<(), String> {
-    let previous = read_pasteboard_text_bytes();
-    write_pasteboard_bytes(text.as_bytes())?;
-    thread::sleep(Duration::from_millis(20));
-    let post_res = post_cmd_v();
-    thread::sleep(restore_delay);
-    if let Some(prev_bytes) = previous {
-        let _ = write_pasteboard_bytes(&prev_bytes);
+fn frontmost_app_pid_and_id() -> Option<(i32, String)> {
+    unsafe {
+        let send_id0: unsafe extern "C" fn(ObjcId, ObjcSel) -> ObjcId =
+            std::mem::transmute(objc_msgSend as *const ());
+        let send_i32_0: unsafe extern "C" fn(ObjcId, ObjcSel) -> i32 =
+            std::mem::transmute(objc_msgSend as *const ());
+        let send_cstr0: unsafe extern "C" fn(ObjcId, ObjcSel) -> *const c_char =
+            std::mem::transmute(objc_msgSend as *const ());
+
+        let ws_cls = objc_getClass(c"NSWorkspace".as_ptr()) as ObjcId;
+        if ws_cls.is_null() {
+            return None;
+        }
+        let ws = send_id0(ws_cls, sel_registerName(c"sharedWorkspace".as_ptr()));
+        if ws.is_null() {
+            return None;
+        }
+        let app = send_id0(ws, sel_registerName(c"frontmostApplication".as_ptr()));
+        if app.is_null() {
+            return None;
+        }
+        let pid = send_i32_0(app, sel_registerName(c"processIdentifier".as_ptr()));
+        if pid <= 0 {
+            return None;
+        }
+        let bundle_ns = send_id0(app, sel_registerName(c"bundleIdentifier".as_ptr()));
+        let bundle_id = if bundle_ns.is_null() {
+            "<unknown>".to_string()
+        } else {
+            let ptr = send_cstr0(bundle_ns, sel_registerName(c"UTF8String".as_ptr()));
+            if ptr.is_null() {
+                "<unknown>".to_string()
+            } else {
+                CStr::from_ptr(ptr).to_string_lossy().into_owned()
+            }
+        };
+        Some((pid, bundle_id))
     }
-    post_res
+}
+
+fn ax_copy_string_attr(elem: AXUIElementRef, attr_name: &str) -> Option<String> {
+    let c_attr = CString::new(attr_name).ok()?;
+    let cf_attr =
+        unsafe { CFStringCreateWithCString(ptr::null(), c_attr.as_ptr(), K_CF_STRING_ENCODING_UTF8) };
+    if cf_attr.is_null() {
+        return None;
+    }
+    let _attr_guard = CfGuard(cf_attr);
+
+    let mut raw: CFTypeRef = ptr::null();
+    let err = unsafe { AXUIElementCopyAttributeValue(elem, cf_attr, &mut raw) };
+    if err != K_AX_ERROR_SUCCESS || raw.is_null() {
+        return None;
+    }
+    let _val_guard = CfGuard(raw);
+    if unsafe { CFGetTypeID(raw) != CFStringGetTypeID() } {
+        return None;
+    }
+    let mut buf = [0u8; 128];
+    let ok = unsafe {
+        CFStringGetCString(
+            raw,
+            buf.as_mut_ptr() as *mut c_char,
+            buf.len() as isize,
+            K_CF_STRING_ENCODING_UTF8,
+        )
+    };
+    if ok == 0 {
+        return None;
+    }
+    CStr::from_bytes_until_nul(&buf)
+        .ok()
+        .map(|s| s.to_string_lossy().into_owned())
+}
+
+fn ax_attr_is_settable(elem: AXUIElementRef, attr_name: &str) -> Option<bool> {
+    let c_attr = CString::new(attr_name).ok()?;
+    let cf_attr =
+        unsafe { CFStringCreateWithCString(ptr::null(), c_attr.as_ptr(), K_CF_STRING_ENCODING_UTF8) };
+    if cf_attr.is_null() {
+        return None;
+    }
+    let _attr_guard = CfGuard(cf_attr);
+
+    let mut settable: u8 = 0;
+    let err = unsafe { AXUIElementIsAttributeSettable(elem, cf_attr, &mut settable) };
+    (err == K_AX_ERROR_SUCCESS).then_some(settable != 0)
+}
+
+fn classify_focus(
+    bundle_id: &str,
+    role: Option<&str>,
+    value_settable: Option<bool>,
+    selected_text_settable: Option<bool>,
+) -> TextInputFocus {
+    let role_str = role.unwrap_or("<none>");
+    let detail = format!(
+        "app={bundle_id} role={role_str} val_set={value_settable:?} sel_set={selected_text_settable:?}"
+    );
+    if value_settable == Some(true) || selected_text_settable == Some(true) {
+        return TextInputFocus::Editable(detail);
+    }
+    let is_text_role = matches!(
+        role,
+        Some("AXTextField" | "AXTextArea" | "AXComboBox" | "AXSearchField")
+    );
+    if is_text_role && value_settable.is_none() && selected_text_settable.is_none() {
+        return TextInputFocus::Editable(detail);
+    }
+    TextInputFocus::NotEditable(detail)
+}
+
+fn detect_text_input_focus() -> TextInputFocus {
+    let Some((pid, bundle_id)) = frontmost_app_pid_and_id() else {
+        return TextInputFocus::Unknown("frontmost app unavailable".to_string());
+    };
+    let ax_app = unsafe { AXUIElementCreateApplication(pid) };
+    if ax_app.is_null() {
+        return TextInputFocus::Unknown(format!("app={bundle_id} ax_app=null"));
+    }
+    let _app_guard = CfGuard(ax_app);
+    unsafe {
+        AXUIElementSetMessagingTimeout(ax_app, AX_MESSAGING_TIMEOUT_SECS);
+    }
+
+    let cf_focused = unsafe {
+        CFStringCreateWithCString(
+            ptr::null(),
+            c"AXFocusedUIElement".as_ptr(),
+            K_CF_STRING_ENCODING_UTF8,
+        )
+    };
+    if cf_focused.is_null() {
+        return TextInputFocus::Unknown(format!("app={bundle_id} cf_focused=null"));
+    }
+    let _focused_attr_guard = CfGuard(cf_focused);
+
+    let mut focused: CFTypeRef = ptr::null();
+    let err = unsafe { AXUIElementCopyAttributeValue(ax_app, cf_focused, &mut focused) };
+    if err == K_AX_ERROR_NO_VALUE || err == K_AX_ERROR_FAILURE || (err == K_AX_ERROR_SUCCESS && focused.is_null()) {
+        return TextInputFocus::NotEditable(format!("app={bundle_id} focused_err={err}"));
+    }
+    if err != K_AX_ERROR_SUCCESS {
+        return TextInputFocus::Unknown(format!("app={bundle_id} focused_err={err}"));
+    }
+    let _focused_guard = CfGuard(focused);
+
+    let role = ax_copy_string_attr(focused, "AXRole");
+    let value_settable = ax_attr_is_settable(focused, "AXValue");
+    let selected_text_settable = ax_attr_is_settable(focused, "AXSelectedText");
+    classify_focus(&bundle_id, role.as_deref(), value_settable, selected_text_settable)
+}
+
+/// Inserts text into the focused editable control via Cmd+V (restoring the previous clipboard),
+/// or leaves the text on the clipboard without posting Cmd+V when no text input is focused.
+pub fn paste_text(text: &str, restore_delay: Duration) -> Result<PasteOutcome, String> {
+    let focus = detect_text_input_focus();
+    match focus {
+        TextInputFocus::NotEditable(reason) => {
+            write_pasteboard_bytes(text.as_bytes())?;
+            Ok(PasteOutcome::CopiedOnly { reason })
+        }
+        TextInputFocus::Editable(_) | TextInputFocus::Unknown(_) => {
+            let previous = read_pasteboard_text_bytes();
+            write_pasteboard_bytes(text.as_bytes())?;
+            thread::sleep(Duration::from_millis(20));
+            let post_res = post_cmd_v();
+            thread::sleep(restore_delay);
+            if let Some(prev_bytes) = previous {
+                let _ = write_pasteboard_bytes(&prev_bytes);
+            }
+            post_res.map(|()| PasteOutcome::Pasted)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{TextInputFocus, classify_focus};
+
+    #[test]
+    fn classify_focus_handles_editable_and_non_editable() {
+        assert!(matches!(
+            classify_focus("com.microsoft.VSCode", Some("AXTextField"), Some(true), Some(true)),
+            TextInputFocus::Editable(_)
+        ));
+        assert!(matches!(
+            classify_focus("com.googlecode.iterm2", Some("AXTextArea"), Some(true), Some(false)),
+            TextInputFocus::Editable(_)
+        ));
+        assert!(matches!(
+            classify_focus("com.example.web", Some("AXGroup"), Some(false), Some(true)),
+            TextInputFocus::Editable(_)
+        ));
+        assert!(matches!(
+            classify_focus("com.example.custom", Some("AXTextField"), None, None),
+            TextInputFocus::Editable(_)
+        ));
+        assert!(matches!(
+            classify_focus("com.apple.finder", Some("AXGroup"), Some(false), Some(false)),
+            TextInputFocus::NotEditable(_)
+        ));
+        assert!(matches!(
+            classify_focus("com.apple.Safari", Some("AXWebArea"), Some(false), Some(false)),
+            TextInputFocus::NotEditable(_)
+        ));
+        assert!(matches!(
+            classify_focus("com.example.readonly", Some("AXTextField"), Some(false), Some(false)),
+            TextInputFocus::NotEditable(_)
+        ));
+    }
 }

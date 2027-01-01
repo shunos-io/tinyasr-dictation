@@ -13,9 +13,11 @@ use std::time::{Duration, Instant};
 use tinyasr::{DEFAULT_BEAM, DEFAULT_CONTEXT_SCORE, Models, SAMPLE_RATE, Transcription, Word};
 
 use crate::audio::AudioRecorder;
-use crate::macos::{HotkeyEvent, install_fn_key_listener, is_accessibility_trusted, paste_text};
+use crate::macos::{
+    HotkeyEvent, PasteOutcome, install_fn_key_listener, is_accessibility_trusted, paste_text,
+};
 use crate::menubar::{
-    LangMenuItem, STATE_IDLE, STATE_LOADING, STATE_NO_ACCESSIBILITY, STATE_RECORDING,
+    LangMenuItem, STATE_COPIED, STATE_IDLE, STATE_LOADING, STATE_NO_ACCESSIBILITY, STATE_RECORDING,
     STATE_TRANSCRIBING,
 };
 
@@ -403,6 +405,7 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
 
                     menubar::set_state(STATE_TRANSCRIBING);
                     let t_asr = Instant::now();
+                    let mut flashed_copied = false;
                     match transcribe_pcm(&models, &lang, beam, &context_refs, &pcm) {
                         Ok(text) => {
                             let ms = t_asr.elapsed().as_secs_f64() * 1000.0;
@@ -413,17 +416,33 @@ fn run_app() -> Result<(), Box<dyn std::error::Error>> {
                                 continue;
                             }
                             log_out(&format!("[asr] ({dur_s:.2}s -> {ms:.1}ms, {x_rt:.1}x) {text}"));
-                            if !no_paste
-                                && let Err(err) = paste_text(&text, restore_delay)
-                            {
-                                log_err(&format!("[paste] failed: {err}"));
+                            if !no_paste {
+                                match paste_text(&text, restore_delay) {
+                                    Ok(PasteOutcome::Pasted) => {}
+                                    Ok(PasteOutcome::CopiedOnly { reason }) => {
+                                        log_out(&format!(
+                                            "[paste] no editable cursor -> copied to clipboard ({reason})"
+                                        ));
+                                        menubar::flash_state(
+                                            STATE_COPIED,
+                                            STATE_IDLE,
+                                            Duration::from_millis(1500),
+                                        );
+                                        flashed_copied = true;
+                                    }
+                                    Err(err) => {
+                                        log_err(&format!("[paste] failed: {err}"));
+                                    }
+                                }
                             }
                         }
                         Err(err) => {
                             log_err(&format!("[asr] error: {err}"));
                         }
                     }
-                    menubar::set_state(STATE_IDLE);
+                    if !flashed_copied {
+                        menubar::set_state(STATE_IDLE);
+                    }
                 }
             }
         }

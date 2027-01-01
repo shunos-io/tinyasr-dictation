@@ -97,6 +97,6 @@ fn main() {
 ## `tinyasr-dictation` での実例
 
 - サンプル形式（`F32` / `I16` / `U16`）の分岐：[src/audio.rs#L119-L151](../../../src/audio.rs#L119-L151)（解説：[第3章](../03-audio-and-generics.md)）
-- キーイベント（`FnDown` / `FnUp`）の分岐：[src/main.rs#L372-L427](../../../src/main.rs#L372-L427)（解説：[第4章](../04-concurrency-and-drop.md)）
+- キーイベント（`FnDown` / `FnUp`）の分岐：[src/main.rs#L374-L446](../../../src/main.rs#L374-L446)（解説：[第4章](../04-concurrency-and-drop.md)）
 
 戻る：[第0章](../00-hello-world.md) / 次：[struct・enum](./struct-enum.md)

@@ -100,7 +100,7 @@ Apple Silicon / Intel どちらの Mac でも、公式推奨の **`rustup`** を
 > [!NOTE]
 > **クレート（crate）とは** — Rust におけるコンパイル・配布の最小単位（Python / JS のパッケージに近い概念）です。実行ファイルを作る**バイナリクレート**（この `tinyasr-dictation` 自身）と、他から利用する**ライブラリクレート**（`cpal`・`tinyasr` など）があります。公式レジストリ [crates.io](https://crates.io/) 等から取得するものが「外部クレート」で、`use crate::...` の `crate` は「今ビルドしているこのクレート自身」を指します。
 
-参照: [src/main.rs (L1-L20)](../../src/main.rs#L1-L20)
+参照: [src/main.rs (L1-L22)](../../src/main.rs#L1-L22)
 
 | コード | 行 | 役割 |
 | --- | --- | --- |
@@ -108,8 +108,8 @@ Apple Silicon / Intel どちらの Mac でも、公式推奨の **`rustup`** を
 | `mod macos;` | [L2](../../src/main.rs#L2) | `src/macos.rs` をコンパイル対象に取り込む |
 | `mod menubar;` | [L3](../../src/main.rs#L3) | `src/menubar.rs` をコンパイル対象に取り込む |
 | `use crate::audio::AudioRecorder;` | [L15](../../src/main.rs#L15) | `crate::` はこのクレートのルートを指す |
-| `use crate::macos::{...};` | [L16](../../src/main.rs#L16) | `pub` を付けた要素だけ呼べる（既定は非公開） |
-| `use crate::menubar::{...};` | [L17-L20](../../src/main.rs#L17-L20) | メニューバー状態定数と言語切替項目型を参照 |
+| `use crate::macos::{...};` | [L16-L18](../../src/main.rs#L16-L18) | `pub` を付けた要素だけ呼べる（既定は非公開） |
+| `use crate::menubar::{...};` | [L19-L22](../../src/main.rs#L19-L22) | メニューバー状態定数と言語切替項目型を参照 |
 
 ### 確認ポイント
 

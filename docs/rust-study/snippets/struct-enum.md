@@ -76,7 +76,7 @@ fn main() {
 
 ## `tinyasr-dictation` での実例
 
-- `struct Config`：[src/main.rs#L66-L79](../../../src/main.rs#L66-L79)（解説：[第2章](../02-cli-and-errors.md)）
+- `struct Config`：[src/main.rs#L68-L81](../../../src/main.rs#L68-L81)（解説：[第2章](../02-cli-and-errors.md)）
 - `enum AudioCmd`：[src/audio.rs#L9-L13](../../../src/audio.rs#L9-L13)（解説：[第4章](../04-concurrency-and-drop.md)）
 - `struct AudioRecorder` + `impl`：[src/audio.rs#L17-L47](../../../src/audio.rs#L17-L47)（解説：[第4章](../04-concurrency-and-drop.md)）
 

@@ -4,6 +4,24 @@
 
 ---
 
+## 2027-01-01 (v0.1.40)
+
+### 追加
+
+- [src/macos.rs](./src/macos.rs)：案 A として Accessibility API によるフォーカス判定（`NSWorkspace.sharedWorkspace.frontmostApplication` → `AXUIElementCreateApplication(pid)` → `AXFocusedUIElement` / `AXRole` / `AXValue`・`AXSelectedText` の `IsAttributeSettable`）を追加。`CfGuard`（RAII）と `0.25s` タイムアウト付き。入力欄なし（`NotEditable`）と判定したときは `Cmd+V` を送らず、認識結果をクリップボードに保持（`PasteOutcome::CopiedOnly`）。判定不能（`Unknown`）時は従来どおり `Cmd+V`＋復元。単体テスト `classify_focus_handles_editable_and_non_editable` を追加。
+- [src/menubar.rs](./src/menubar.rs)・[src/main.rs](./src/main.rs)：コピーのみ実行時のメニューバー一時表示 `STATE_COPIED`（`doc.on.clipboard`＋`COPY`、`1.5` 秒表示）と世代カウンタ付き `flash_state()`（連続 `Fn` 操作時の表示上書き防止）を追加し、ログに `[paste] no editable cursor -> copied to clipboard (...)` を出力。
+- [README.md](./README.md)・[docs/rust-study/](./docs/rust-study/)：カーソルなし時の動作と、`src/main.rs`・`src/macos.rs` の参照行番号を更新。
+
+### 補足（調査結果）
+
+- macOS 27.2.1（`26B131`）で `AXUIElementCreateSystemWide()` の `AXFocusedUIElement` / `AXFocusedApplication` が `-25204`（`CannotComplete`）を返すケースを確認したため、`frontmostApplication` の PID から `AXUIElementCreateApplication(pid)` で取得する実装とした。
+
+### 未確認事項
+
+- 各アプリ（VS Code / Chrome / Obsidian / iTerm2 / Finder / Preview / デスクトップ等）での実機フォーカス判定・`COPY` 表示・`v0.1.37`–`v0.1.40` の `Fn` 入力・`Cmd+V` 自動貼り付け・英語モデル実機精度・M1 2020 実機計測は **未確認**。
+
+---
+
 ## 2027-01-01 (v0.1.39)
 
 ### ドキュメント追加

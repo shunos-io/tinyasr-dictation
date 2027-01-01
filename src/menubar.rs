@@ -2,8 +2,10 @@ use std::ffi::{CString, c_char, c_void};
 use std::fs::OpenOptions;
 use std::process::Command;
 use std::ptr;
-use std::sync::atomic::{AtomicPtr, AtomicU8, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicPtr, AtomicU8, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, Once, OnceLock};
+use std::thread;
+use std::time::Duration;
 
 use crate::{app_log_path, ensure_parent_dir};
 
@@ -24,6 +26,7 @@ pub const STATE_RECORDING: u8 = 1;
 pub const STATE_TRANSCRIBING: u8 = 2;
 pub const STATE_NO_ACCESSIBILITY: u8 = 3;
 pub const STATE_LOADING: u8 = 4;
+pub const STATE_COPIED: u8 = 5;
 
 pub struct LangMenuItem {
     pub title: &'static str,
@@ -34,6 +37,7 @@ pub struct LangMenuItem {
 type SelectLangCallback = Box<dyn FnMut(usize) + Send + 'static>;
 
 static CURRENT_STATE: AtomicU8 = AtomicU8::new(STATE_IDLE);
+static STATE_GEN: AtomicU64 = AtomicU64::new(0);
 static ACTIVE_LANG_IDX: AtomicUsize = AtomicUsize::new(0);
 static STATUS_BUTTON: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 static STATUS_ITEM_LABEL: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
@@ -296,6 +300,14 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
             "状態: モデル切替中…",
             "TinyASR Dictation — モデル切替中",
         ),
+        STATE_COPIED => (
+            "doc.on.clipboard",
+            "COPY",
+            " COPY",
+            NS_IMAGE_LEFT,
+            "状態: コピー済み（入力欄なし）",
+            "TinyASR Dictation — クリップボードにコピーしました",
+        ),
         STATE_NO_ACCESSIBILITY => (
             "exclamationmark.triangle",
             "!",
@@ -361,14 +373,43 @@ extern "C" fn apply_state_on_main(_ctx: *mut c_void) {
 
 /// Updates the menu bar icon and status text from any thread.
 pub fn set_state(state: u8) {
+    STATE_GEN.fetch_add(1, Ordering::SeqCst);
     CURRENT_STATE.store(state, Ordering::Relaxed);
     unsafe {
         dispatch_async_f(&_dispatch_main_q, ptr::null_mut(), apply_state_on_main);
     }
 }
 
+/// Temporarily displays `state` and reverts to `fallback_state` after `duration`
+/// unless another state transition occurs in the meantime.
+pub fn flash_state(state: u8, fallback_state: u8, duration: Duration) {
+    let token = STATE_GEN.fetch_add(1, Ordering::SeqCst).wrapping_add(1);
+    CURRENT_STATE.store(state, Ordering::Relaxed);
+    unsafe {
+        dispatch_async_f(&_dispatch_main_q, ptr::null_mut(), apply_state_on_main);
+    }
+    thread::spawn(move || {
+        thread::sleep(duration);
+        if STATE_GEN
+            .compare_exchange(
+                token,
+                token.wrapping_add(1),
+                Ordering::SeqCst,
+                Ordering::SeqCst,
+            )
+            .is_ok()
+        {
+            CURRENT_STATE.store(fallback_state, Ordering::Relaxed);
+            unsafe {
+                dispatch_async_f(&_dispatch_main_q, ptr::null_mut(), apply_state_on_main);
+            }
+        }
+    });
+}
+
 /// Atomically updates both active language and state with a single main-thread UI refresh.
 pub fn set_active_lang_and_state(idx: usize, state: u8) {
+    STATE_GEN.fetch_add(1, Ordering::SeqCst);
     ACTIVE_LANG_IDX.store(idx, Ordering::Relaxed);
     CURRENT_STATE.store(state, Ordering::Relaxed);
     unsafe {
