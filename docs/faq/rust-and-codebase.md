@@ -2,6 +2,13 @@
 
 [FAQ 目次](./README.md) / [README.md](../../README.md)
 
+## 目次
+
+- [Q. ソースコードの中に無駄なコードはある？](#q-ソースコードの中に無駄なコードはある)
+- [Q. `src/audio.rs` の `append_mono_*` 共通化とはどういうこと？](#q-srcaudiors-の-append_mono_-共通化とはどういうこと)
+- [Q. `dist/` ディレクトリと `target/` ディレクトリの違いは？](#q-dist-ディレクトリと-target-ディレクトリの違いは)
+- [Q. GitHub Pages の更新手順や学習資料はどこにある？](#q-github-pages-の更新手順や学習資料はどこにある)
+
 ---
 
 ## Q. ソースコードの中に無駄なコードはある？

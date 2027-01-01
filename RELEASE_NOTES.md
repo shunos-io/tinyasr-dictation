@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.54)
+
+### ドキュメント改善
+
+- [docs/faq/](./docs/faq/)：`README.md` および各カテゴリ 3 ファイル（[models-and-benchmark.md](./docs/faq/models-and-benchmark.md)・[macos-and-troubleshooting.md](./docs/faq/macos-and-troubleshooting.md)・[rust-and-codebase.md](./docs/faq/rust-and-codebase.md)）に、全 20 件の質問へ直接飛べる目次（アンカーリンク付き）を追加。
+
+---
+
 ## 2027-01-01 (v0.1.53)
 
 ### ドキュメント追加
