@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.49)
+
+### ドキュメント追加
+
+- [docs/faq/models-and-benchmark.md](./docs/faq/models-and-benchmark.md)：`scripts/fetch-models.sh` で取得する各モデルのダウンロード URL（`.gz`）一覧とスキップ・保存先仕様を追記。
+
+---
+
 ## 2027-01-01 (v0.1.48)
 
 ### ドキュメント追加

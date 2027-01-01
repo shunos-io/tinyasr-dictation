@@ -21,6 +21,22 @@
 
 ---
 
+## Q. `scripts/fetch-models.sh` の各モデルのダウンロード URL はどうなっている？
+
+[scripts/fetch-models.sh](../../scripts/fetch-models.sh#L7-L29) では、共通ベース URL `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models` の配下から `.gz` 圧縮ファイルを取得し、`gunzip -f` で展開しています。
+
+| 展開後ファイル | ダウンロード URL |
+| :--- | :--- |
+| `zh.tzf` | `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/zh.tzf.gz` |
+| `ja.tzf` | `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/ja.tzf.gz` |
+| `en-es-it-pt.tzf` | `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/en-es-it-pt.tzf.gz` |
+| `silero_vad.onnx` | `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/silero_vad.onnx.gz` |
+| `tinypar.tpar` | `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/tinypar.tpar.gz` |
+
+- 既に展開後ファイルが存在する場合はダウンロードをスキップします（保存先は既定で `models/`、環境変数 `TINYASR_MODELS_DIR` で変更可能）。
+
+---
+
 ## Q. `silero_vad.onnx` は実際のこのプロジェクトの中でどの部分で利用されている？
 
 **結論**：`tinyasr-dictation` 本体は直接推論せず、`tinyasr`（[vendor/tinyasr/](../../vendor/tinyasr/)）の **`Models::load_file()` と `Transcription` の内部** で「声か無音かの判定・発話区間の切り分け」に利用されています。
