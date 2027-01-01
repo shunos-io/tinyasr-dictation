@@ -11,6 +11,7 @@
 - [Q. どうやってしゃべった内容を直接 Gemini のウェブページに反映した？](#q-どうやってしゃべった内容を直接-gemini-のウェブページに反映した)
 - [Q. 出力ログが膨大にならないように対策したい](#q-出力ログが膨大にならないように対策したい)
 - [Q. `scripts/package-app.sh` の `codesign` コマンドの役割は何？](#q-scriptspackage-appsh-の-codesign-コマンドの役割は何)
+- [Q. 「実行バイナリ単体へ署名」ってどういう意味？なぜ必要？だれが見る？](#q-実行バイナリ単体へ署名ってどういう意味なぜ必要だれが見る)
 - [Q. メニューバーで言語を切り替えるとデーモンは再起動される？](#q-メニューバーで言語を切り替えるとデーモンは再起動される)
 
 ---
@@ -169,6 +170,42 @@ defaults write com.apple.HIToolbox AppleFnUsageType -int 0
   4. `codesign --verify --verbose=2 "${INSTALL_DIR}"`（[L109](../../scripts/package-app.sh#L109)）：`ditto` で `/Applications/tinyasr-dictation.app` へコピー後も署名が維持されているか最終確認
 
 ※ `Apple Development:` 署名は自分の Mac 上での権限維持・動作確認用です。他人の Mac へ配布して Gatekeeper の警告なしに開かせるには、別途 `Developer ID Application` 証明書と公証（Notarization）が必要です。
+
+---
+
+## Q. 「実行バイナリ単体へ署名」ってどういう意味？なぜ必要？だれが見る？
+
+**結論**：`target/release/tinyasr-dictation` という **1 つの実行ファイル本体だけに、開発者証明書と固定識別子（`com.tinyasr.dictation`）を埋め込む** ことです。主に **macOS のカーネル（`amfid`）と権限管理デーモン（`tccd`）** が起動時・権限利用時に見ます。
+
+### 1. どういう意味？
+
+- `scripts/rebuild.sh`（[L34](../../scripts/rebuild.sh#L34)）の署名対象は `target/release/tinyasr-dictation` 1 ファイルのみ（`Info.plist` や `models/` を含まない単体の Mach-O 実行ファイル）。
+- `codesign` はこのファイルの内部に、署名データ（コードハッシュ・識別子 `com.tinyasr.dictation`・証明書情報・同一性判定条件 `Designated Requirement`）を埋め込む。
+- 対して `scripts/package-app.sh`（[L97](../../scripts/package-app.sh#L97)）は `.app` フォルダ全体（`Contents/MacOS/` 実行ファイル・`Info.plist`・`Contents/Resources/models/`）をまとめて署名し、`Contents/_CodeSignature/CodeResources` に全ファイルのハッシュを記録する。
+
+### 2. なぜ必要？
+
+1. **Apple Silicon では署名なしだと起動できない**：arm64 の macOS では未署名バイナリの実行が拒否される。Rust のビルド直後にはリンカが仮のアドホック署名（`Signature=adhoc`）を自動付与するが、これには開発者証明書の裏付けがない。
+2. **CLI 直接起動でも権限（TCC）を外れにくくするため**：アドホック署名のまま `./target/release/tinyasr-dictation` を再ビルドすると、バイナリのハッシュが変わるたびに「別のアプリ」とみなされやすい。固定の `Apple Development:` 証明書＋`com.tinyasr.dictation` で署名しておけば、再ビルド後も同じ `Designated Requirement` として扱われ、アクセシビリティ権限やマイク権限を引き継げる。
+
+※ `scripts/package-app.sh` は内部で `scripts/rebuild.sh` を呼ぶ（[L37](../../scripts/package-app.sh#L37)）ため、`.app` 運用では後段のバンドル署名で上書きされる。
+
+### 3. だれが見る？
+
+| 見る相手 | 確認するタイミング | 確認内容 |
+| :--- | :--- | :--- |
+| **macOS カーネル / `amfid`** | 実行ファイルの起動時 | 署名が存在し改ざんされていないか（壊れていると即終了） |
+| **macOS `tccd`（権限管理）** | `CGEventTap` / `CGEventPost`・マイク利用時 | 許可済みリストのアプリと同じ身元（`Identifier` / `Designated Requirement`）か |
+| **`codesign` / 開発者** | ビルド直後（[L37-L38](../../scripts/rebuild.sh#L37-L38)）や不具合調査時 | 署名の整合性・`Identifier=` / `Authority=` / `TeamIdentifier=` の確認 |
+| **Gatekeeper / `syspolicyd`** | 他人の Mac で `.app` を開く時のみ | `Developer ID Application` 署名＋公証の有無（`Apple Development:` は自分の Mac 専用） |
+
+### 4. `rebuild.sh` と `package-app.sh` の署名比較
+
+| 項目 | `scripts/rebuild.sh`（バイナリ単体） | `scripts/package-app.sh`（`.app` バンドル） |
+| :--- | :--- | :--- |
+| 対象 | `target/release/tinyasr-dictation` | `dist/tinyasr-dictation.app` |
+| 主な用途 | CLI 直接起動での開発・確認 | `/Applications` 常駐アプリとしての利用 |
+| 同梱リソースの保護 | 対象外（実行ファイルのみ） | `Info.plist`・`models/` もまとめて検証 |
 
 ---
 

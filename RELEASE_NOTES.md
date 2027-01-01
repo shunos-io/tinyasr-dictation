@@ -4,6 +4,14 @@
 
 ---
 
+## 2027-01-01 (v0.1.63)
+
+### ドキュメント追加
+
+- [docs/faq/macos-and-troubleshooting.md](./docs/faq/macos-and-troubleshooting.md)・[docs/faq/README.md](./docs/faq/README.md)：「実行バイナリ単体へ署名」の意味・必要性（Apple Silicon の署名必須要件と TCC 権限維持）・検証する主体（`amfid` / `tccd` / `codesign` / Gatekeeper）・`rebuild.sh` と `package-app.sh` の比較を FAQ に追記。
+
+---
+
 ## 2027-01-01 (v0.1.62)
 
 ### ドキュメント追加

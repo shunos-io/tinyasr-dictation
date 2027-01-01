@@ -25,6 +25,7 @@
 - [Q. どうやってしゃべった内容を直接 Gemini のウェブページに反映した？](./macos-and-troubleshooting.md#q-どうやってしゃべった内容を直接-gemini-のウェブページに反映した)
 - [Q. 出力ログが膨大にならないように対策したい](./macos-and-troubleshooting.md#q-出力ログが膨大にならないように対策したい)
 - [Q. `scripts/package-app.sh` の `codesign` コマンドの役割は何？](./macos-and-troubleshooting.md#q-scriptspackage-appsh-の-codesign-コマンドの役割は何)
+- [Q. 「実行バイナリ単体へ署名」ってどういう意味？なぜ必要？だれが見る？](./macos-and-troubleshooting.md#q-実行バイナリ単体へ署名ってどういう意味なぜ必要だれが見る)
 - [Q. メニューバーで言語を切り替えるとデーモンは再起動される？](./macos-and-troubleshooting.md#q-メニューバーで言語を切り替えるとデーモンは再起動される)
 
 ### [Rust・コードベース・公開運用](./rust-and-codebase.md)
